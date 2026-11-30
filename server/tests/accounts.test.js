@@ -256,12 +256,16 @@ describe('Google sign-in', () => {
   it('signs in an existing account and activates an invited one', async () => {
     const owner = await registerOwner();
     stubGoogle({ email: owner.email, name: 'Olive' });
-    const res = await request(app).post('/api/auth/google').send({ credential });
+    // The address was registered with a password but never verified. Proving the mailbox through Google ends
+    // that password session (a stranger could have set it) and opens a new one.
+    const google = request.agent(app);
+    const res = await google.post('/api/auth/google').send({ credential });
     expect(res.status).toBe(200);
     expect(res.body.data.user.email).toBe(owner.email);
+    expect((await owner.get('/api/auth/me')).status).toBe(401);
 
-    const { property } = await makeProperty(owner);
-    await owner.post(`/api/properties/${property.id}/staff/invite`).send({ name: 'Gia', email: 'gia@example.com', role: 'warden' });
+    const { property } = await makeProperty(google);
+    await google.post(`/api/properties/${property.id}/staff/invite`).send({ name: 'Gia', email: 'gia@example.com', role: 'warden' });
     stubGoogle({ email: 'gia@example.com', name: 'Gia' });
     expect((await request(app).post('/api/auth/google').send({ credential })).body.data.user.status).toBe('active');
   });
