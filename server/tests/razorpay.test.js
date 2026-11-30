@@ -32,7 +32,7 @@ const stubGateway = () => {
     if (path.startsWith('/payments/')) {
       const id = decodeURIComponent(path.replace('/payments/', ''));
       const entry = payments.get(id);
-      return entry ? { ok: true, json: async () => ({ id, status: 'captured', ...entry }) } : { ok: false, json: async () => ({}) };
+      return entry ? { ok: true, json: async () => ({ id, status: 'captured', currency: 'INR', ...entry }) } : { ok: false, json: async () => ({}) };
     }
     const order = orders.get(path.replace('/orders/', ''));
     return order ? { ok: true, json: async () => order } : { ok: false, json: async () => ({}) };

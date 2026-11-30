@@ -26,11 +26,32 @@ export const deliverToken = (kind, email, token) => {
   if (!env.isProd) logger.info(`[dev] ${kind} token for ${email}: ${token}`);
 };
 
-/** Emails in SUPER_ADMIN_EMAILS become superadmin, but only once the address is proven (never from a bare sign-up). */
+/**
+ * Emails in SUPER_ADMIN_EMAILS become superadmin, but only at a moment that proves the person in front of us
+ * controls the mailbox AND chooses the credentials: Google sign-in, an emailed sign-in code, or a password
+ * reset. Never from a plain password login or an email-verification click, because someone else could have
+ * registered that address first with a password they know.
+ */
 const promoteSuperAdmin = async (user) => {
   if (user.role === 'superadmin' || !user.emailVerified || !env.SUPER_ADMIN_EMAILS.includes(user.email)) return;
   user.role = 'superadmin';
   await user.save();
+};
+
+/**
+ * Called when someone has just proved they control the mailbox (Google, emailed code, reset link). If the
+ * address was never verified, a stranger may have registered it first with a password of their choosing, so
+ * that password and every session it opened are destroyed before the real owner gets in.
+ */
+const claimMailbox = async (user) => {
+  if (!user.emailVerified) {
+    user.password = generateToken(24);
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+    user.emailVerificationToken = undefined;
+    user.emailVerificationExpires = undefined;
+    await revokeAllSessions(user._id);
+  }
+  user.emailVerified = true;
 };
 
 const issueSession = async (user, { userAgent, ip }) => {
@@ -82,12 +103,12 @@ export const login = async ({ email, password }, meta) => {
     throw ApiError.unauthorized('Invalid email or password');
   }
   if (user.status !== 'active') throw ApiError.forbidden(`Account is ${user.status}`);
+  if (env.isProd && !env.ALLOW_DEMO_ACCOUNTS && user.email.endsWith('@stayos.demo')) throw ApiError.forbidden('Demo accounts are disabled on this server');
 
   user.lastLoginAt = new Date();
   user.failedLoginCount = 0;
   user.lockedUntil = undefined;
   await user.save();
-  await promoteSuperAdmin(user);
   return { user, tokens: await issueSession(user, meta) };
 };
 
@@ -137,16 +158,15 @@ export const resetPassword = async ({ token, password }) => {
   if (!user) throw ApiError.badRequest('Invalid or expired token');
 
   user.password = password;
-  if (user.status === 'invited') {
-    // The invite token proves control of the mailbox, so setting a password activates the account.
-    user.status = 'active';
-    user.emailVerified = true;
-  }
+  // The reset link was emailed to this address, so it proves the mailbox; the new password is the person's own.
+  user.emailVerified = true;
+  if (user.status === 'invited') user.status = 'active';
   user.passwordResetToken = undefined;
   user.passwordResetExpires = undefined;
   user.tokenVersion = (user.tokenVersion ?? 0) + 1;
   await user.save();
   await revokeAllSessions(user._id);
+  await promoteSuperAdmin(user);
 };
 
 export const verifyEmail = async (token) => {
@@ -160,7 +180,6 @@ export const verifyEmail = async (token) => {
   user.emailVerificationToken = undefined;
   user.emailVerificationExpires = undefined;
   await user.save();
-  await promoteSuperAdmin(user);
 };
 
 /** Signed-in password change. The current password is required unless a temporary one is being replaced. */
@@ -230,10 +249,8 @@ export const googleSignIn = async ({ credential, intent }, meta) => {
   } else {
     if (user.status === 'suspended') throw ApiError.forbidden('Account is suspended');
     // Google proves control of the mailbox, which is exactly what an invite link proves.
-    if (user.status === 'invited' || !user.emailVerified) {
-      user.status = 'active';
-      user.emailVerified = true;
-    }
+    await claimMailbox(user);
+    if (user.status === 'invited') user.status = 'active';
   }
   user.lastLoginAt = new Date();
   await user.save();
@@ -282,7 +299,7 @@ export const verifyOtp = async ({ email, code }, meta) => {
   if (!safeEqual(otp.codeHash, otpHash(user._id, code))) throw bad();
   await LoginOtp.deleteOne({ _id: otp._id });
   if (user.status === 'suspended') throw ApiError.forbidden('Account is suspended');
-  user.emailVerified = true; // the code was delivered to this mailbox
+  await claimMailbox(user); // the code was delivered to this mailbox
   if (user.status === 'invited') user.status = 'active';
   user.lastLoginAt = new Date();
   await user.save();

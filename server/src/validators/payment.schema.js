@@ -22,7 +22,8 @@ export const recordPaymentSchema = z
     propertyId: objectId,
     residentId: objectId,
     amountPaise: positivePaise,
-    method: z.enum(PAYMENT_METHODS),
+    // 'razorpay' is set only by the gateway flow after the signature and amount are checked; staff cannot claim it.
+    method: z.enum(PAYMENT_METHODS.filter((m) => m !== 'razorpay')),
     reference: z.string().trim().min(1).max(100).optional(),
     paidAt: paidAt.optional(),
     allocations: z.array(z.object({ chargeId: objectId, amountPaise: positivePaise }).strict()).max(100).optional(),

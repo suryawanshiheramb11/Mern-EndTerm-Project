@@ -12,7 +12,7 @@ export const submitContact = async (input) => {
     await sendEmail({
       to: env.CONTACT_EMAIL,
       replyTo: input.email,
-      subject: `StayOS contact: ${TOPIC[input.topic ?? 'other']} from ${input.name}`,
+      subject: `StayOS contact: ${TOPIC[input.topic ?? 'other']} from ${input.name}`.replace(/[\r\n]+/g, ' ').slice(0, 150),
       text: `${input.name} <${input.email}>${input.phone ? `\nPhone: ${input.phone}` : ''}\nTopic: ${TOPIC[input.topic ?? 'other']}\n\n${input.message}`,
     });
   } catch (err) {

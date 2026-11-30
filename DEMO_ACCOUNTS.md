@@ -12,13 +12,17 @@ npm run seed -- --force   # wipes ONLY the demo property and *@stayos.demo accou
 
 Then start the app (`npm run dev` in `server` and in `client`) and open **http://localhost:5173/login**.
 
-**Password for every demo account: `Demo@12345`**
+**Password for every demo account except the platform admin: `Demo@12345`**
+
+**Security notes**
+- The platform admin demo account exists only if you set `DEMO_ADMIN_PASSWORD` when seeding (`DEMO_ADMIN_PASSWORD='something-long' npm run seed`). It never uses the shared password, because anyone who reads this file knows that one.
+- On a production server (`NODE_ENV=production`) every `*@stayos.demo` account is refused unless you set `ALLOW_DEMO_ACCOUNTS=true`. Turn that on only for a demo, and turn it off again afterwards. Never seed a database that holds real customers.
 
 ## Accounts
 
 | Role | Name | Email | What to show |
 |---|---|---|---|
-| Platform admin (super admin) | Heramb (Platform Admin) | `admin@stayos.demo` | Sees every owner and every PG, plan status, revenue; can extend or suspend an owner; can open any property. Lands on **/admin**. |
+| Platform admin (super admin) | Heramb (Platform Admin) | `admin@stayos.demo` (password is your own `DEMO_ADMIN_PASSWORD`, not the shared one) | Sees every owner and every PG, plan status, revenue; can extend or suspend an owner; can open any property. Lands on **/admin**. |
 | Owner | Priya Owner | `owner@stayos.demo` | Full control of **Sunrise PG** (Bengaluru): dashboard, 25 rooms / 100 beds, 33 residents, rent, refunds, expenses, reports, staff. On a paid plan for a year. |
 | Warden | Anita Warden | `warden1@stayos.demo` | Day-to-day operations: residents, rent, payments, complaints. |
 | Warden (limited) | Rahul Warden | `warden2@stayos.demo` | Residents and complaints only. **No payment access**, to show per-person permissions. |

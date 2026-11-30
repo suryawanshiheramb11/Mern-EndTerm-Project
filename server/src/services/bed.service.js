@@ -3,6 +3,7 @@ import { Bed } from '../models/Bed.js';
 import { Stay } from '../models/Stay.js';
 import { ApiError } from '../utils/ApiError.js';
 import { pageMeta, paginate } from '../utils/pagination.js';
+import { assertBedCapacity } from './billing.service.js';
 import { countLiveBeds, getRoom } from './room.service.js';
 
 const NUMERIC = { locale: 'en', numericOrdering: true };
@@ -54,6 +55,7 @@ const duplicateLabel = (room, label) =>
 export const createBed = async (propertyId, roomId, input) => {
   const room = await getRoom(propertyId, roomId);
   await assertRoomAcceptsBeds(room, 1);
+  await assertBedCapacity(propertyId, 1);
 
   let bed;
   try {
@@ -69,6 +71,7 @@ export const createBed = async (propertyId, roomId, input) => {
 export const createBedsBulk = async (propertyId, roomId, { count, labels, monthlyRent }) => {
   const room = await getRoom(propertyId, roomId);
   await assertRoomAcceptsBeds(room, count);
+  await assertBedCapacity(propertyId, count);
 
   const existing = new Set(await Bed.find({ room: room._id }).distinct('label'));
   const clashes = labels?.filter((label) => existing.has(label));
@@ -137,7 +140,10 @@ export const updateBed = async (propertyId, roomId, bedId, patch) => {
     if (status === 'inactive' && bed.status === 'reserved') {
       throw ApiError.conflict('Reserved beds must be released before they can be deactivated');
     }
-    if (bed.status === 'inactive') await assertRoomAcceptsBeds(await getRoom(propertyId, roomId), 1);
+    if (bed.status === 'inactive') {
+      await assertRoomAcceptsBeds(await getRoom(propertyId, roomId), 1);
+      await assertBedCapacity(propertyId, 1);
+    }
   }
 
   const update = { $set: { ...rest, ...(status !== undefined && { status }) } };

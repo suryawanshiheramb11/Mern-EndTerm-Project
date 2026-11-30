@@ -47,9 +47,9 @@ const rng = (seed) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-const makeUser = async (fields) => {
+const makeUser = async (fields, password = DEMO_PASSWORD) => {
   const user = new User({ status: 'active', emailVerified: true, ...fields });
-  user.password = DEMO_PASSWORD;
+  user.password = password;
   await user.save();
   return user;
 };
@@ -68,7 +68,7 @@ export const wipeDemo = async () => {
   await Promise.all([Subscription.deleteMany({ owner: { $in: ids } }), RefreshToken.deleteMany({ user: { $in: ids } }), Notification.collection.deleteMany({ user: { $in: ids } }), User.deleteMany({ _id: { $in: ids } })]);
 };
 
-const credentials = (rows) => rows.map((r) => `  ${r.role.padEnd(12)} ${r.email.padEnd(28)} ${DEMO_PASSWORD}`).join('\n');
+const credentials = (rows) => rows.map((r) => `  ${r.role.padEnd(12)} ${r.email.padEnd(28)} ${r.password ?? DEMO_PASSWORD}`).join('\n');
 
 export const runSeed = async ({ force = false, log = () => {} } = {}) => {
   if (force) await wipeDemo();
@@ -177,7 +177,8 @@ export const runSeed = async ({ force = false, log = () => {} } = {}) => {
       const partial = current ? 0.6 : 0.9;
       if (roll >= partial) continue; // unpaid
       const amountPaise = roll < full ? charge.netDuePaise : Math.round(charge.netDuePaise / 2 / 100) * 100;
-      const paidAt = new Date(Math.min(charge.dueDate.getTime() + Math.floor(rand() * 4) * 86_400_000, today.getTime()));
+      // `today` is the IST calendar date at UTC midnight, which can be ahead of the real clock for a few hours.
+      const paidAt = new Date(Math.min(charge.dueDate.getTime() + Math.floor(rand() * 4) * 86_400_000, today.getTime(), Date.now()));
       await recordPayment({
         propertyId: property._id,
         residentId: residents[i]._id,
@@ -247,10 +248,13 @@ export const runSeed = async ({ force = false, log = () => {} } = {}) => {
 
   // Demo owner stays on a paid plan for a year so a client demo never hits the trial wall.
   await addPaidDays(owner._id, { days: 365, source: 'granted', by: owner._id });
-  const admin = await makeUser({ name: 'Heramb (Platform Admin)', email: `admin${DEMO_DOMAIN}`, role: 'superadmin' });
+  // The platform admin is the most powerful account there is, so it never uses the shared, publicly documented
+  // demo password: it is created only when DEMO_ADMIN_PASSWORD is set, with that password.
+  const adminPassword = process.env.DEMO_ADMIN_PASSWORD;
+  const admin = adminPassword ? await makeUser({ name: 'Heramb (Platform Admin)', email: `admin${DEMO_DOMAIN}`, role: 'superadmin' }, adminPassword) : null;
 
   const accounts = [
-    { role: 'superadmin', email: admin.email },
+    ...(admin ? [{ role: 'superadmin', email: admin.email, password: '(your DEMO_ADMIN_PASSWORD)' }] : []),
     { role: 'owner', email: owner.email },
     ...staff.map((u) => ({ role: u.role, email: u.email })),
     ...students.map((u) => ({ role: 'student', email: u.email })),

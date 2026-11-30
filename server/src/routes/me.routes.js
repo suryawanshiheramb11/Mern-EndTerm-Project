@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as ctrl from '../controllers/me.controller.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { authorize } from '../middleware/authorize.js';
+import { paymentLimiter } from '../middleware/rateLimiters.js';
 import { validate } from '../middleware/validate.js';
 import { createComplaintSchema } from '../validators/complaint.schema.js';
 import { notificationParams, razorpayOrderSchema, razorpayVerifySchema, selfDetailsSchema, notificationsQuery, pageQuery, paymentIdParams } from '../validators/me.schema.js';
@@ -29,7 +30,7 @@ router.get('/receipts/:paymentId', student, validate({ params: paymentIdParams }
 router.get('/refunds', student, validate({ query: pageQuery }), ctrl.listRefunds);
 router.get('/complaints', student, validate({ query: pageQuery }), ctrl.listComplaints);
 router.post('/complaints', student, validate({ body: createComplaintSchema }), ctrl.createComplaint); // alias of POST /api/complaints
-router.post('/payments/razorpay/order', student, validate({ body: razorpayOrderSchema }), ctrl.razorpayOrder);
-router.post('/payments/razorpay/verify', student, validate({ body: razorpayVerifySchema }), ctrl.razorpayVerify);
+router.post('/payments/razorpay/order', student, paymentLimiter, validate({ body: razorpayOrderSchema }), ctrl.razorpayOrder);
+router.post('/payments/razorpay/verify', student, paymentLimiter, validate({ body: razorpayVerifySchema }), ctrl.razorpayVerify);
 
 export default router;

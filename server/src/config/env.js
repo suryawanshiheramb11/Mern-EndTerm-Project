@@ -27,7 +27,9 @@ if (isProduction) {
 
 // Number of reverse-proxy hops in front of the API (load balancer, nginx...). Without it,
 // req.ip is the proxy's address and every client shares one rate-limit bucket.
-const trustProxy = Number(process.env.TRUST_PROXY ?? 0);
+// On Vercel the platform's proxy is always in front of us, so trust one hop by default (otherwise everybody
+// shares one address and one visitor can use up the rate limit for all).
+const trustProxy = Number(process.env.TRUST_PROXY ?? (process.env.VERCEL ? 1 : 0));
 if (!Number.isInteger(trustProxy) || trustProxy < 0) {
   throw new Error(`Invalid TRUST_PROXY: ${process.env.TRUST_PROXY}`);
 }
@@ -67,6 +69,8 @@ export const env = Object.freeze({
   PLAN_PRICE_PER_BED_RUPEES: Number(process.env.PLAN_PRICE_PER_BED_RUPEES ?? 19),
   // StayOS commission on rent paid online through the gateway, as a percentage of the amount (kept on each payment).
   COMMISSION_PERCENT: Number(process.env.COMMISSION_PERCENT ?? 3),
+  // The seeded *@stayos.demo accounts (shared, publicly documented passwords) are refused in production unless this is set.
+  ALLOW_DEMO_ACCOUNTS: process.env.ALLOW_DEMO_ACCOUNTS === 'true',
   // Where messages from the public contact form are emailed.
   CONTACT_EMAIL: process.env.CONTACT_EMAIL ?? 'suryawanshiheramb11@gmail.com',
   // Google sign-in: the OAuth client id from Google Cloud Console. Without it, Google sign-in is off.

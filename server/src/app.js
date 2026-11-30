@@ -8,6 +8,8 @@ import rateLimit from 'express-rate-limit';
 import { env } from './config/env.js';
 import { ApiResponse } from './utils/ApiResponse.js';
 import { logger } from './utils/logger.js';
+import { ACCESS_COOKIE } from './utils/cookies.js';
+import { verifyAccessToken } from './utils/tokens.js';
 import { csrfProtection } from './middleware/csrf.js';
 import { originGuard } from './middleware/originGuard.js';
 import { requestContext } from './middleware/requestContext.js';
@@ -45,7 +47,7 @@ app.use(originGuard);
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use(requestContext);
 // The webhook signature is computed over the exact bytes Razorpay sent, so keep them for that route.
-app.use(express.json({ limit: '1mb', verify: (req, _res, buf) => { if (req.originalUrl.startsWith('/api/webhooks/')) req.rawBody = buf; } }));
+app.use(express.json({ limit: '200kb', verify: (req, _res, buf) => { if (req.originalUrl.startsWith('/api/webhooks/')) req.rawBody = buf; } }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(cookieParser(env.COOKIE_SECRET));
 app.use(sanitizeInput);
@@ -63,11 +65,22 @@ if (!env.isDev && !env.isTest) {
   });
 }
 
+// Signed-in people are counted by account, not address: a hostel's students share one Wi-Fi address and must
+// not use up each other's allowance. Anonymous traffic is counted by address, with a tighter limit.
+const principal = (req) => {
+  const bearer = req.headers.authorization;
+  const token = req.cookies?.[ACCESS_COOKIE] ?? (bearer?.startsWith('Bearer ') ? bearer.slice(7) : undefined);
+  if (token) {
+    try { return `u:${verifyAccessToken(token).sub}`; } catch { /* expired or forged: counted as anonymous */ }
+  }
+  return `ip:${req.ip}`;
+};
 app.use(
   '/api',
   rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: env.isProd ? 300 : 1000,
+    limit: (req) => (principal(req).startsWith('u:') ? (env.isProd ? 900 : 3000) : (env.isProd ? 300 : 1000)),
+    keyGenerator: principal,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     message: { success: false, message: 'Too many requests, please try again later.' },

@@ -6,6 +6,9 @@ const subscriptionSchema = new mongoose.Schema(
     owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
     trialEndsAt: { type: Date, required: true },
     paidUntil: { type: Date },
+    // Beds the latest gateway payment covered. Adding beds beyond it needs a renewal, so paying for one bed
+    // and then adding a hundred does not work.
+    bedsCovered: { type: Number, min: 0 },
     payments: {
       type: [
         {

@@ -49,7 +49,7 @@ export const ensureSubscription = async (owner) =>
 export const getPlan = async (owner) => view(await ensureSubscription(owner), await billableBeds(owner._id));
 
 /** Extends access by `days` from the later of now and the current paid-until. Idempotent per Razorpay payment id. */
-export const addPaidDays = async (ownerId, { days, source, amountPaise = 0, paymentId, orderId, by }) => {
+export const addPaidDays = async (ownerId, { days, source, amountPaise = 0, paymentId, orderId, by, bedsCovered }) => {
   const owner = await User.findById(ownerId);
   if (!owner || owner.role !== 'owner') throw ApiError.notFound('Owner not found');
   const sub = await ensureSubscription(owner);
@@ -60,7 +60,7 @@ export const addPaidDays = async (ownerId, { days, source, amountPaise = 0, paym
   const paidUntil = new Date(from.getTime() + days * DAY_MS);
   const updated = await Subscription.findOneAndUpdate(
     { _id: sub._id, ...(paymentId && { 'payments.razorpayPaymentId': { $ne: paymentId } }) },
-    { $set: { paidUntil }, $push: { payments: { source, days, amountPaise, razorpayPaymentId: paymentId, razorpayOrderId: orderId, by } } },
+    { $set: { paidUntil, ...(bedsCovered && { bedsCovered }) }, $push: { payments: { source, days, amountPaise, razorpayPaymentId: paymentId, razorpayOrderId: orderId, by } } },
     { new: true },
   );
   if (!updated) return { plan: view(await Subscription.findById(sub._id), beds), replayed: true }; // lost a race with the same payment
@@ -81,4 +81,22 @@ export const isPlanExpired = async (user) => {
   const owner = await planOwnerFor(user);
   if (!owner) return false;
   return (await getPlan(owner)).status === 'expired';
+};
+
+/**
+ * Stops an owner on a paid plan from adding beds the plan was not paid for. Trials are unlimited, and a plan
+ * with no recorded coverage (granted by the platform admin) is not capped. Called before beds are created
+ * or brought back into use.
+ */
+export const assertBedCapacity = async (propertyId, adding = 1) => {
+  const property = await Property.findById(propertyId, { owner: 1 }).lean();
+  const sub = property && (await Subscription.findOne({ owner: property.owner }).lean());
+  if (!sub?.bedsCovered || !(sub.paidUntil > new Date())) return;
+  const properties = await Property.find({ owner: property.owner, isActive: true }).distinct('_id');
+  const current = await Bed.countDocuments({ property: { $in: properties }, status: { $ne: 'inactive' } });
+  if (current + adding > sub.bedsCovered) {
+    const err = new ApiError(402, `Your plan covers ${sub.bedsCovered} bed${sub.bedsCovered === 1 ? '' : 's'} and you have ${current}. Renew your plan to include more beds.`);
+    err.code = 'BEDS_OVER_PLAN';
+    throw err;
+  }
 };

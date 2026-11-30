@@ -61,8 +61,12 @@ export default function Login() {
       subtitle="Log in to manage your property, or to see your room and rent."
       footer={<>New owner? <Link to="/register" className="font-semibold text-accent-ink hover:underline">Create an account</Link></>}
     >
-      <GoogleButton clientId={config.data?.googleClientId} onCredential={(c) => run(async () => done(await authApi.googleSignIn(c, 'login')))} onError={(e) => setError(e.message)} />
-      <Divider>or use your email</Divider>
+      {config.data?.googleClientId && (
+        <>
+          <GoogleButton clientId={config.data.googleClientId} onCredential={(c) => run(async () => done(await authApi.googleSignIn(c, 'login')))} onError={(e) => setError(e.message)} />
+          <Divider>or use your email</Divider>
+        </>
+      )}
 
       <div role="tablist" aria-label="Sign-in method" className="mb-5 flex gap-1 rounded-full bg-slate-100 p-1">
         <button type="button" role="tab" aria-selected={method === 'password'} className={tab(method === 'password')} onClick={() => { setMethod('password'); setError(''); }}>Password</button>

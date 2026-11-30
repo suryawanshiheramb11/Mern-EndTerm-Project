@@ -103,7 +103,7 @@ const settleSubscription = async ({ order, paymentId, user }) => {
   const count = Number(months);
   const bedCount = Number(beds);
   if (!Number.isInteger(count) || count < 1 || count > 12 || !Number.isInteger(bedCount) || bedCount < 1 || order.amount !== bedCount * env.PLAN_PRICE_PER_BED_RUPEES * 100 * count) throw ApiError.badRequest('Payment amount does not match the plan');
-  return addPaidDays(ownerId, { days: count * PERIOD_DAYS, source: 'razorpay', amountPaise: order.amount, paymentId, orderId: order.id });
+  return addPaidDays(ownerId, { days: count * PERIOD_DAYS, source: 'razorpay', amountPaise: order.amount, paymentId, orderId: order.id, bedsCovered: bedCount });
 };
 
 /**
@@ -116,6 +116,7 @@ const recordOrderPayment = async ({ orderId, paymentId, user }) => {
   const [order, rzpPayment] = await Promise.all([razorpayFetch(`/orders/${encodeURIComponent(orderId)}`), razorpayFetch(`/payments/${encodeURIComponent(paymentId)}`)]);
   if (rzpPayment.order_id !== orderId) throw ApiError.badRequest('This payment does not belong to that order');
   if (rzpPayment.status !== 'captured') throw ApiError.conflict('The payment has not completed yet');
+  if (order.currency !== 'INR' || rzpPayment.currency !== 'INR') throw ApiError.badRequest('Only payments in INR are accepted');
   if (rzpPayment.amount !== order.amount) throw ApiError.badRequest('Payment amount does not match the order');
 
   if (order.notes?.kind === 'subscription') return settleSubscription({ order, paymentId, user });

@@ -57,8 +57,12 @@ export default function Register() {
       subtitle="Add your property and start in minutes. Free for 14 days."
       footer={<>Already registered? <Link to="/login" className="font-semibold text-accent-ink hover:underline">Log in</Link></>}
     >
-      <GoogleButton intent="register" clientId={config.data?.googleClientId} onCredential={withGoogle} onError={(e) => setError(e.message)} />
-      <Divider>or sign up with email</Divider>
+      {config.data?.googleClientId && (
+        <>
+          <GoogleButton intent="register" clientId={config.data.googleClientId} onCredential={withGoogle} onError={(e) => setError(e.message)} />
+          <Divider>or sign up with email</Divider>
+        </>
+      )}
       <Alert>{error}</Alert>
       <form className="space-y-4" onSubmit={onSubmit}>
         <TextField label="Full name" autoComplete="name" required value={form.name} onChange={set('name')} error={fieldErrors.name} />

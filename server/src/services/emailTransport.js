@@ -16,7 +16,8 @@ export const outbox = [];
 export const sendEmail = async ({ to, subject, text, replyTo }) => {
   const info = await transport.sendMail({ from: env.EMAIL_FROM, to, subject, text, ...(replyTo && { replyTo }) });
   if (!env.SMTP_URL) {
-    logger.info(`[dev] email ${info.message}`);
+    // Dev and tests only: the message holds sign-in codes and links, so it must never reach production logs.
+    if (!env.isProd) logger.info(`[dev] email ${info.message}`);
     outbox.push({ to, subject, text, at: new Date() });
     if (outbox.length > 100) outbox.shift();
   }

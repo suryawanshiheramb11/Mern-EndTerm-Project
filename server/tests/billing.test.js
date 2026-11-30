@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
+import { logger } from '../src/utils/logger.js';
 import crypto from 'node:crypto';
 import request from 'supertest';
 import mongoose from 'mongoose';
@@ -33,7 +34,7 @@ const stubGateway = () => {
     }
     if (path.startsWith('/payments/')) {
       const entry = payments.get(decodeURIComponent(path.replace('/payments/', '')));
-      return entry ? { ok: true, json: async () => ({ status: 'captured', ...entry }) } : { ok: false, json: async () => ({}) };
+      return entry ? { ok: true, json: async () => ({ status: 'captured', currency: 'INR', ...entry }) } : { ok: false, json: async () => ({}) };
     }
     const order = orders.get(path.replace('/orders/', ''));
     return order ? { ok: true, json: async () => order } : { ok: false, json: async () => ({}) };
@@ -111,12 +112,23 @@ describe('owner plan', () => {
 });
 
 describe('superadmin', () => {
-  it('is only granted to a verified address on the allow-list', async () => {
+  it('is granted only when the person proves the mailbox and sets their own credentials', async () => {
+    const spy = vi.spyOn(logger, 'info');
+    const token = (kind) => spy.mock.calls.map((c) => c[0]).findLast((m) => m.includes(`${kind} token`)).split(': ').pop();
+
+    // Registering the address, even verifying it by link, or logging in with the password is not enough...
     const reg = await request(app).post('/api/auth/register').send({ name: 'Boss', email: 'boss@example.com', password, role: 'owner' });
-    expect(reg.body.data.user.role).toBe('owner'); // an unverified sign-up never becomes superadmin
-    await User.updateOne({ email: 'boss@example.com' }, { emailVerified: true });
+    expect(reg.body.data.user.role).toBe('owner');
+    await request(app).post('/api/auth/verify-email').send({ token: token('email verification') });
     const login = await request(app).post('/api/auth/login').send({ email: 'boss@example.com', password });
-    expect(login.body.data.user.role).toBe('superadmin');
+    expect(login.body.data.user.role).toBe('owner');
+
+    // ...but a password reset (the link goes to the mailbox and the new password is the person's own) is.
+    await request(app).post('/api/auth/forgot-password').send({ email: 'boss@example.com' });
+    await request(app).post('/api/auth/reset-password').send({ token: token('password reset'), password: 'NewPassw0rdOK' });
+    const after = await request(app).post('/api/auth/login').send({ email: 'boss@example.com', password: 'NewPassw0rdOK' });
+    expect(after.body.data.user.role).toBe('superadmin');
+    spy.mockRestore();
   });
 
   it('sees and manages every owner’s property, and can monitor the platform', async () => {

@@ -1,4 +1,5 @@
 import { asyncHandler } from './asyncHandler.js';
+import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 import { ACCESS_COOKIE } from '../utils/cookies.js';
 import { verifyAccessToken } from '../utils/tokens.js';
@@ -25,6 +26,8 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
   const user = await User.findById(payload.sub);
   if (!user) throw ApiError.unauthorized('Authentication required');
   if (user.status !== 'active') throw ApiError.forbidden(`Account is ${user.status}`);
+
+  if (env.isProd && !env.ALLOW_DEMO_ACCOUNTS && user.email.endsWith('@stayos.demo')) throw ApiError.forbidden('Demo accounts are disabled on this server');
 
   // Tokens issued before the last password/email change carry an older version and are dead.
   if ((payload.v ?? 0) !== (user.tokenVersion ?? 0)) throw ApiError.unauthorized('Session expired');
