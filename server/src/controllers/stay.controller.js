@@ -1,6 +1,5 @@
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { ApiResponse } from '../utils/ApiResponse.js';
-import { env } from '../config/env.js';
 import { serializeBed, serializeStay } from '../utils/serializers.js';
 import * as stayService from '../services/stay.service.js';
 
@@ -14,7 +13,7 @@ export const create = asyncHandler(async (req, res) => {
   const result = await stayService.createStay(req.user, req.body);
   const body = outcome(result);
   if (result.invite) {
-    body.invite = { user: result.invite.user.toSafeJSON(), ...(!env.isProd && { inviteToken: result.invite.token }) };
+    body.invite = { user: result.invite.user.toSafeJSON(), inviteToken: result.invite.token };
   }
   if (result.inviteError) body.inviteError = result.inviteError;
   ApiResponse.created(res, body, req.body.action === 'reserve' ? 'Bed reserved' : 'Checked in');

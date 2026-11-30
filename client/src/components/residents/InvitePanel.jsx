@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import ErrorBanner from '../ErrorBanner.jsx';
+import InvitePhoneShare from '../InvitePhoneShare.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { inviteLink } from '../../lib/inviteShare.js';
 import { inviteResident } from '../../services/residents.js';
 
 // `initial` is the invite returned by a check-in that already invited the student.
 export default function InvitePanel({ resident, canInvite, initial }) {
   const queryClient = useQueryClient();
+  const { user: me } = useAuth();
   const [invite, setInvite] = useState(initial ?? null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -24,7 +28,7 @@ export default function InvitePanel({ resident, canInvite, initial }) {
     }
   };
 
-  const link = invite?.inviteToken ? `${window.location.origin}/reset-password?token=${invite.inviteToken}` : null;
+  const link = invite?.inviteToken ? inviteLink(invite.inviteToken) : null;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -39,11 +43,14 @@ export default function InvitePanel({ resident, canInvite, initial }) {
       <ErrorBanner error={error} />
       {link ? (
         <div className="rounded-md border border-amber-200 bg-amber-50 p-3">
-          <p className="font-medium text-amber-900">Invite created (development: no email is sent)</p>
+          <p className="font-medium text-amber-900">Invite created{resident.email ? ` and emailed to ${resident.email}` : ''}</p>
           <p className="mt-1 break-all font-mono text-xs text-amber-900">{link}</p>
-          <button type="button" onClick={copy} className="mt-2 rounded border border-amber-300 px-2 py-1 text-xs font-medium">
-            {copied ? 'Copied' : 'Copy link'}
-          </button>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button type="button" onClick={copy} className="rounded border border-amber-300 px-2 py-1 text-xs font-medium">
+              {copied ? 'Copied' : 'Copy link'}
+            </button>
+            <InvitePhoneShare token={invite.inviteToken} phone={resident.phone} name={resident.fullName} inviter={me.name} />
+          </div>
         </div>
       ) : invite ? (
         <p className="text-emerald-700">Invite sent to {resident.email}.</p>

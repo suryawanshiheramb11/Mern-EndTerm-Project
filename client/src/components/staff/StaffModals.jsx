@@ -6,6 +6,8 @@ import ModalForm from '../ModalForm.jsx';
 import { Field } from '../AuthForm.jsx';
 import SelectField from '../SelectField.jsx';
 import { DEFAULT_PERMISSIONS, PERMISSION_OPTIONS } from '../../lib/permissions.js';
+import InvitePhoneShare from '../InvitePhoneShare.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import CredentialsCard from '../CredentialsCard.jsx';
 import { createStaffLogin, inviteStaff, resetStaffPassword, sendAnnouncement, updateStaff } from '../../services/staff.js';
 
@@ -29,7 +31,8 @@ function PermissionBoxes({ value, onChange }) {
 
 export function InviteStaffModal({ propertyId, onClose }) {
   const queryClient = useQueryClient();
-  const [f, setF] = useState({ name: '', email: '', role: 'warden' });
+  const { user: me } = useAuth();
+  const [f, setF] = useState({ name: '', email: '', phone: '', role: 'warden' });
   const [permissions, setPermissions] = useState(DEFAULT_PERMISSIONS.warden);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
@@ -46,7 +49,8 @@ export function InviteStaffModal({ propertyId, onClose }) {
     setBusy(true);
     setError(null);
     try {
-      setResult(await inviteStaff(propertyId, { ...f, permissions }));
+      const { phone, ...body } = f; // the phone number is only used to send the link; it is not stored
+      setResult({ ...(await inviteStaff(propertyId, { ...body, permissions })), phone });
       await queryClient.invalidateQueries({ queryKey: ['staff', propertyId] });
     } catch (err) {
       setError(err);
@@ -56,16 +60,12 @@ export function InviteStaffModal({ propertyId, onClose }) {
   };
 
   if (result) {
-    const link = result.inviteToken ? `${window.location.origin}/reset-password?token=${result.inviteToken}` : null;
     return (
       <Modal title="Invite sent" onClose={onClose}>
-        <p className="text-sm text-slate-700">{result.user.name} was invited as {result.user.role}. They set their password from the invite email.</p>
-        {link && (
-          <div className="mt-3 rounded-md bg-amber-50 p-3 text-xs text-amber-900">
-            Development only (no email provider): share this one-time link manually.
-            <input readOnly value={link} onFocus={(e) => e.target.select()} className="mt-2 w-full rounded border border-amber-300 bg-white px-2 py-1 font-mono" />
-          </div>
-        )}
+        <p className="text-sm text-slate-700">{result.user.name} was invited as {result.user.role}. We emailed them a link to set their password; you can also send it to their phone.</p>
+        <div className="mt-3">
+          <InvitePhoneShare token={result.inviteToken} phone={result.phone} name={result.user.name} inviter={me.name} />
+        </div>
         <div className="mt-4 flex justify-end"><button type="button" onClick={onClose} className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-onaccent">Done</button></div>
       </Modal>
     );
@@ -77,6 +77,7 @@ export function InviteStaffModal({ propertyId, onClose }) {
         <ErrorBanner error={error} />
         <Field label="Name" required minLength={2} maxLength={80} value={f.name} onChange={set('name')} />
         <Field label="Email" type="email" required value={f.email} onChange={set('email')} />
+        <Field label="Phone (optional, to send the invite on WhatsApp or SMS)" type="tel" inputMode="tel" value={f.phone} onChange={set('phone')} />
         <SelectField label="Role" options={ROLES} value={f.role} onChange={setRole} />
         <PermissionBoxes value={permissions} onChange={setPermissions} />
         <div className="flex justify-end gap-2 pt-2">

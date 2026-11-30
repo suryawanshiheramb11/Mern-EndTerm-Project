@@ -1,6 +1,5 @@
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { ApiResponse } from '../utils/ApiResponse.js';
-import { env } from '../config/env.js';
 import { serializeResident as serialize } from '../utils/serializers.js';
 import * as residentService from '../services/resident.service.js';
 
@@ -35,12 +34,12 @@ export const update = asyncHandler(async (req, res) => {
   ApiResponse.send(res, { resident: serializeResident(resident, {}, req.user) }, 'Resident updated');
 });
 
-// The raw invite token is only returned outside production, where there's no email provider yet.
+// The inviting staff member gets the link back so they can also send it by phone (WhatsApp/SMS).
 export const invite = asyncHandler(async (req, res) => {
   const { resident, user, token } = await residentService.inviteResidentById(req.user, req.params.id);
   ApiResponse.created(
     res,
-    { resident: serializeResident(resident, {}, req.user), user: user.toSafeJSON(), ...(!env.isProd && { inviteToken: token }) },
+    { resident: serializeResident(resident, {}, req.user), user: user.toSafeJSON(), inviteToken: token },
     'Invite created',
   );
 });
