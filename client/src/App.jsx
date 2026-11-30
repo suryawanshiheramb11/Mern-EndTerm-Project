@@ -4,6 +4,7 @@ import Home from './pages/Home.jsx';
 const Pricing = lazy(() => import('./pages/Pricing.jsx'));
 import Login from './pages/auth/Login.jsx';
 const Register = lazy(() => import('./pages/auth/Register.jsx'));
+const AccountPage = lazy(() => import('./pages/AccountPage.jsx'));
 const ChangePassword = lazy(() => import('./pages/auth/ChangePassword.jsx'));
 import UrlMask from './components/UrlMask.jsx';
 import Forbidden from './pages/Forbidden.jsx';
@@ -63,6 +64,7 @@ export default function App() {
             {role !== 'maintenance' && <Route path={`${ROLE_HOME[role]}/residents`} element={guard([P.RESIDENTS_VIEW], <ResidentsPage />)} />}
             {role !== 'maintenance' && <Route path={`${ROLE_HOME[role]}/residents/:residentId`} element={guard([P.RESIDENTS_VIEW], <ResidentDetailPage />)} />}
             <Route path={`${ROLE_HOME[role]}/complaints`} element={<ComplaintsPage />} />
+            <Route path={`${ROLE_HOME[role]}/profile`} element={<AccountPage />} />
             <Route path={`${ROLE_HOME[role]}/notifications`} element={<NotificationsPage />} />
             {role !== 'maintenance' && <Route path={`${ROLE_HOME[role]}/rent`} element={guard([P.PAYMENTS_VIEW], <RentPage />)} />}
             {role !== 'maintenance' && <Route path={`${ROLE_HOME[role]}/refunds`} element={guard([P.PAYMENTS_VIEW], <RefundsPage />)} />}

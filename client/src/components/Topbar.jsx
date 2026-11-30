@@ -14,11 +14,10 @@ export default function Topbar() {
       <div className="ml-auto flex items-center gap-2 text-sm">
         <ThemeToggle />
         <NotificationBell to={`${ROLE_HOME[user.role]}/notifications`} />
-        <div className="hidden items-center gap-2 pl-2 sm:flex">
+        <Link to={`${ROLE_HOME[user.role]}/profile`} className="hidden items-center gap-2 rounded-lg px-2 py-1 hover:bg-slate-100 sm:flex" title="Edit profile">
           <span className="font-medium text-slate-800">{user.name}</span>
           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium capitalize text-slate-600">{user.role}</span>
-        </div>
-        <Link to="/change-password" className="hidden rounded-lg px-3 py-1.5 font-medium text-slate-600 hover:bg-slate-100 md:inline">Password</Link>
+        </Link>
         <button type="button" onClick={logout} className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium text-slate-600 hover:bg-slate-100">
           <Icon name="logout" size={18} />
           <span className="hidden sm:inline">Log out</span>
