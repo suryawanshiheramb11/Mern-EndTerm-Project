@@ -23,7 +23,7 @@ export const connectDB = async () => {
   attachListeners();
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt += 1) {
     try {
-      await mongoose.connect(env.MONGO_URI, { serverSelectionTimeoutMS: 5000 });
+      await mongoose.connect(env.MONGO_URI, { serverSelectionTimeoutMS: 5000, maxPoolSize: env.MONGO_MAX_POOL, retryWrites: true });
       return mongoose.connection;
     } catch (err) {
       logger.error(`MongoDB connection attempt ${attempt}/${MAX_RETRIES} failed: ${err.message}`);
@@ -48,7 +48,7 @@ export const ensureIndexes = () => Promise.all(Object.values(mongoose.models).ma
 let ready;
 export const connectOnce = () => {
   ready ??= (async () => {
-    await mongoose.connect(env.MONGO_URI, { serverSelectionTimeoutMS: 8000, maxPoolSize: 5 });
+    await mongoose.connect(env.MONGO_URI, { serverSelectionTimeoutMS: 8000, maxPoolSize: Math.min(env.MONGO_MAX_POOL, 5), retryWrites: true });
     await ensureIndexes();
     return mongoose.connection;
   })().catch((err) => {

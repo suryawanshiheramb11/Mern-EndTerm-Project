@@ -25,8 +25,8 @@ const allocationSchema = new mongoose.Schema(
  */
 const paymentSchema = new mongoose.Schema(
   {
-    property: ref('Property', { required: true, index: true, immutable: true }),
-    resident: ref('Resident', { required: true, index: true, immutable: true }),
+    property: ref('Property', { required: true, immutable: true }),
+    resident: ref('Resident', { required: true, immutable: true }),
     allocations: { type: [allocationSchema], default: [], immutable: true },
     amountPaise: { ...signedPaiseField(), required: true, immutable: true },
     // The part of amountPaise held as an advance (see Advance) instead of allocated to a charge.
@@ -35,10 +35,10 @@ const paymentSchema = new mongoose.Schema(
     reference: { type: String, trim: true, maxlength: 100, immutable: true },
     paidAt: { type: Date, default: Date.now, immutable: true },
     receivedBy: ref('User', { immutable: true }),
-    receiptNumber: { type: String, required: true, unique: true, immutable: true },
-    status: { type: String, enum: PAYMENT_STATUSES, default: 'recorded', index: true },
+    receiptNumber: { type: String, required: true, immutable: true },
+    status: { type: String, enum: PAYMENT_STATUSES, default: 'recorded' },
     // Stored namespaced as `<propertyId>:<client key>` so keys never collide across tenants.
-    idempotencyKey: { type: String, unique: true, sparse: true, immutable: true },
+    idempotencyKey: { type: String, immutable: true },
     reversalOf: ref('Payment', { immutable: true }),
     notes: { type: String, trim: true, maxlength: 300, immutable: true },
     verifiedBy: ref('User'),
@@ -52,7 +52,10 @@ const paymentSchema = new mongoose.Schema(
 paymentSchema.index({ property: 1, paidAt: -1 });
 paymentSchema.index({ resident: 1, paidAt: -1 });
 paymentSchema.index({ 'allocations.charge': 1 });
-paymentSchema.index({ reversalOf: 1 }, { unique: true, sparse: true }); // at most one reversal per payment
+// Uniqueness is per property so the shard key (property) is a prefix of every unique index.
+paymentSchema.index({ property: 1, receiptNumber: 1 }, { unique: true });
+paymentSchema.index({ property: 1, idempotencyKey: 1 }, { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } });
+paymentSchema.index({ property: 1, reversalOf: 1 }, { unique: true, partialFilterExpression: { reversalOf: { $type: 'objectId' } } }); // at most one reversal per payment
 
 paymentSchema.pre('validate', function checkInvariants(next) {
   const isReversal = Boolean(this.reversalOf);

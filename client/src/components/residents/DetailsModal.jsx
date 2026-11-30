@@ -1,3 +1,4 @@
+import { DateField } from '../../components/pickers/Picker.jsx';
 import { useState } from 'react';
 import ModalForm from '../ModalForm.jsx';
 import { Field } from '../AuthForm.jsx';
@@ -48,7 +49,7 @@ export default function DetailsModal({ resident, onSave, onClose, self = false }
       <div className="max-h-[60vh] space-y-5 overflow-y-auto pr-1">
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold text-slate-900">Personal</legend>
-          <Field label="Date of birth" type="date" value={p.dateOfBirth} onChange={upd(setP)('dateOfBirth')} max={new Date().toISOString().slice(0, 10)} />
+          <DateField label="Date of birth" value={p.dateOfBirth} onChange={upd(setP)('dateOfBirth')} max={new Date().toISOString().slice(0, 10)} />
           <SelectField label="Gender" options={GENDER} value={p.gender} onChange={upd(setP)('gender')} />
           <Field label="College or workplace" maxLength={150} value={p.institution} onChange={upd(setP)('institution')} />
           <Area label="Permanent address" maxLength={300} value={p.permanentAddress} onChange={upd(setP)('permanentAddress')} />

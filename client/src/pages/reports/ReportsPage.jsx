@@ -1,3 +1,4 @@
+import { DatePicker } from '../../components/pickers/Picker.jsx';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -74,8 +75,8 @@ export default function ReportsPage() {
         </div>
         {tab !== 'outstanding' && tab !== 'trend' && (
           <>
-            <input aria-label="From" type="date" max={to} value={from} onChange={(e) => setFrom(e.target.value)} className={input} />
-            <input aria-label="To" type="date" min={from} max={todayISO()} value={to} onChange={(e) => setTo(e.target.value)} className={input} />
+            <DatePicker label="From" required max={to} value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
+            <DatePicker label="To" required min={from} max={todayISO()} value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
           </>
         )}
         {tab === 'expenses' && (

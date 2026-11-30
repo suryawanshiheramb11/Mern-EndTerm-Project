@@ -1,3 +1,4 @@
+import { MonthPicker } from '../../components/pickers/Picker.jsx';
 import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
@@ -110,7 +111,7 @@ export default function RentPage() {
                 <option key={s} value={s}>{s ? s[0].toUpperCase() + s.slice(1) : 'All statuses'}</option>
               ))}
             </select>
-            <input aria-label="Month" type="month" value={periodKey} onChange={(e) => setPeriodKey(e.target.value)} className={select} />
+            <MonthPicker label="Month" value={periodKey} onChange={(e) => setPeriodKey(e.target.value)} className="w-44" />
           </>
         )}
       </div>

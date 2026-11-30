@@ -1,3 +1,4 @@
+import { DatePicker } from '../../components/pickers/Picker.jsx';
 import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
@@ -44,8 +45,8 @@ export default function ExpensesPage() {
           <option value="">All categories</option>
           {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
-        <input aria-label="From" type="date" value={f.from} max={f.to || undefined} onChange={set('from')} className={input} />
-        <input aria-label="To" type="date" value={f.to} min={f.from || undefined} onChange={set('to')} className={input} />
+        <DatePicker label="From" placeholder="From" value={f.from} max={f.to || undefined} onChange={set('from')} className="w-40" />
+        <DatePicker label="To" placeholder="To" value={f.to} min={f.from || undefined} onChange={set('to')} className="w-40" />
         <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={f.includeVoided} onChange={set('includeVoided')} /> Show voided</label>
       </div>
 

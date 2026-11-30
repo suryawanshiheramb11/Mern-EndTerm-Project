@@ -26,6 +26,8 @@ const notificationSchema = new mongoose.Schema(
 
 notificationSchema.index({ user: 1, readAt: 1 });
 notificationSchema.index({ user: 1, createdAt: -1 });
+// Old notifications age out on their own, so this collection stops growing without bound.
+notificationSchema.index({ createdAt: 1 }, { expireAfterSeconds: 365 * 24 * 60 * 60 });
 
 export const Notification = mongoose.model('Notification', notificationSchema);
 export default Notification;

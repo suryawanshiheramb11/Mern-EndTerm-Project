@@ -5,7 +5,7 @@ export const BED_STATUSES = ['available', 'occupied', 'reserved', 'maintenance',
 
 const bedSchema = new mongoose.Schema(
   {
-    property: { type: mongoose.Schema.Types.ObjectId, ref: 'Property', required: true, index: true },
+    property: { type: mongoose.Schema.Types.ObjectId, ref: 'Property', required: true },
     room: { type: mongoose.Schema.Types.ObjectId, ref: 'Room', required: true, index: true },
     label: { type: String, required: true, trim: true },
     monthlyRent: paiseField(),
@@ -18,7 +18,7 @@ const bedSchema = new mongoose.Schema(
 );
 
 // The unique pair is also the concurrency guard: simultaneous creates of one label can't both win.
-bedSchema.index({ room: 1, label: 1 }, { unique: true });
+bedSchema.index({ property: 1, room: 1, label: 1 }, { unique: true });
 bedSchema.index({ property: 1, status: 1 });
 
 export const Bed = mongoose.model('Bed', bedSchema);

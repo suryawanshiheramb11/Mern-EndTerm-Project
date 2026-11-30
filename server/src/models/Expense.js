@@ -13,10 +13,10 @@ const ref = (model, extra = {}) => ({ type: mongoose.Schema.Types.ObjectId, ref:
  */
 const expenseSchema = new mongoose.Schema(
   {
-    property: ref('Property', { required: true, index: true }),
+    property: ref('Property', { required: true }),
     category: { type: String, enum: EXPENSE_CATEGORIES, required: true },
     amountPaise: { ...paiseField(), required: true, min: 1 },
-    paidAt: { type: Date, required: true, index: true },
+    paidAt: { type: Date, required: true },
     periodKey: { type: String, required: true, match: /^\d{4}-(0[1-9]|1[0-2])$/ }, // derived from paidAt (IST month)
     description: { type: String, required: true, trim: true, minlength: 2, maxlength: 500 },
     vendor: { type: String, trim: true, maxlength: 120 },

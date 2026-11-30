@@ -1,3 +1,4 @@
+import { DateField } from '../../components/pickers/Picker.jsx';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import ModalForm from '../ModalForm.jsx';
@@ -41,7 +42,7 @@ export default function ExpenseModal({ propertyId, expense, onClose }) {
       <div className="grid grid-cols-2 gap-3">
         <SelectField label="Category" options={CATEGORY_OPTIONS} value={f.category} onChange={set('category')} />
         <Field label="Amount (₹)" inputMode="decimal" required value={f.amount} onChange={set('amount')} />
-        <Field label="Date" type="date" required value={f.paidAt} onChange={set('paidAt')} />
+        <DateField label="Date" required value={f.paidAt} onChange={set('paidAt')} />
         <SelectField label="Status" options={STATUS_OPTIONS} value={f.paymentStatus} onChange={set('paymentStatus')} />
       </div>
       <Field label="Description" required minLength={2} maxLength={500} value={f.description} onChange={set('description')} />

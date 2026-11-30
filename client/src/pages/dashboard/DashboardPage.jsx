@@ -1,3 +1,4 @@
+import { MonthPicker } from '../../components/pickers/Picker.jsx';
 import { SkeletonKpis } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -72,7 +73,7 @@ export default function DashboardPage() {
         <h1 className="page-title">Dashboard</h1>
         <div className="flex gap-2">
           <PropertyPicker items={items} value={propertyId} onChange={setSelected} />
-          <input aria-label="Month" type="month" value={periodKey} onChange={(e) => setPeriodKey(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <MonthPicker label="Month" value={periodKey} onChange={(e) => setPeriodKey(e.target.value)} className="w-44" />
         </div>
       </div>
       <ErrorBanner error={properties.error ?? overview.error ?? trend.error} />

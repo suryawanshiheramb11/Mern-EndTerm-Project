@@ -12,7 +12,7 @@ const ref = (model, opts = {}) => ({ type: mongoose.Schema.Types.ObjectId, ref: 
  */
 const leaveSchema = new mongoose.Schema(
   {
-    property: ref('Property', { required: true, index: true }),
+    property: ref('Property', { required: true }),
     resident: ref('Resident', { required: true, index: true }),
     student: ref('User', { required: true }),
     type: { type: String, enum: LEAVE_TYPES, required: true },
@@ -21,7 +21,7 @@ const leaveSchema = new mongoose.Schema(
     reason: { type: String, required: true, trim: true, maxlength: 500 },
     destination: { type: String, trim: true, maxlength: 200 },
     contactPhone: { type: String, trim: true, maxlength: 20 },
-    status: { type: String, enum: LEAVE_STATUSES, default: 'pending', index: true },
+    status: { type: String, enum: LEAVE_STATUSES, default: 'pending' },
 
     decidedBy: ref('User'),
     decidedVia: { type: String, enum: ['app', 'link'] },

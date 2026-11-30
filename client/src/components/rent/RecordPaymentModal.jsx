@@ -1,3 +1,4 @@
+import { DateField } from '../../components/pickers/Picker.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ModalForm from '../ModalForm.jsx';
@@ -104,7 +105,7 @@ export default function RecordPaymentModal({ propertyId, residentId: presetResid
         <Field label="Amount (₹)" inputMode="decimal" required value={f.amount} onChange={set('amount')} error={f.amount && amountPaise === null ? 'Use up to 2 decimals' : undefined} />
         <SelectField label="Method" options={METHODS} value={f.method} onChange={set('method')} />
         <Field label="Reference (UTR / cheque no.)" maxLength={100} value={f.reference} onChange={set('reference')} />
-        <Field label="Paid on" type="date" max={todayISO()} required value={f.paidAt} onChange={set('paidAt')} />
+        <DateField label="Paid on" max={todayISO()} required value={f.paidAt} onChange={set('paidAt')} />
       </div>
 
       <div>

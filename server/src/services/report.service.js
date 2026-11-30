@@ -37,7 +37,10 @@ export const DEFINITIONS = Object.freeze({
 
 const oid = (id) => new mongoose.Types.ObjectId(String(id));
 const pct = (num, den) => (den > 0 ? Math.round((num / den) * 10000) / 100 : 0);
-const sumBy = async (Model, match, field) => (await Model.aggregate([{ $match: match }, { $group: { _id: null, total: { $sum: `$${field}` } } }]))[0]?.total ?? 0;
+// Reports read from a replica-set secondary when one exists, which keeps heavy aggregations off the primary.
+const agg = (Model, pipeline) => Model.aggregate(pipeline, { readPreference: 'secondaryPreferred' });
+
+const sumBy = async (Model, match, field) => (await agg(Model, [{ $match: match }, { $group: { _id: null, total: { $sum: `$${field}` } } }]))[0]?.total ?? 0;
 const MOVE_WINDOW_DAYS = 30;
 
 /**
@@ -95,20 +98,20 @@ export const overview = async (propertyId, periodKey = periodKeyOfInstant(new Da
 
   const [beds, rentRows, activeDeposits, refundsPayable, refundedThisPeriod, depositsReceived, expenseRows, openComplaints, overdueComplaints, priorityRows, moveInCount, moveIns, moveOutCount, moveOuts] =
     await Promise.all([
-      Bed.aggregate([{ $match: { property, status: { $ne: 'inactive' } } }, { $group: { _id: '$status', n: { $sum: 1 } } }]),
-      RentCharge.aggregate([...chargeLedgerStages({ property, periodKey }), { $group: { _id: null, ...totals } }]),
+      agg(Bed, [{ $match: { property, status: { $ne: 'inactive' } } }, { $group: { _id: '$status', n: { $sum: 1 } } }]),
+      agg(RentCharge, [...chargeLedgerStages({ property, periodKey }), { $group: { _id: null, ...totals } }]),
       sumBy(Stay, { property, status: 'active', reservationTimer: { $exists: false } }, 'depositPaise'),
       sumBy(Refund, { property, status: { $in: ['pending_approval', 'approved'] } }, 'refundablePaise'),
       sumBy(Refund, { property, status: 'paid', paidAt: { $gte: start, $lt: end } }, 'refundablePaise'),
       sumBy(Stay, { property, transferredFromStay: { $exists: false }, reservationTimer: { $exists: false }, checkInDate: { $gte: start, $lt: end } }, 'depositPaise'),
-      Expense.aggregate([
+      agg(Expense, [
         { $match: { property, isVoided: false, paymentStatus: 'paid', periodKey } },
         { $group: { _id: '$category', totalPaise: { $sum: '$amountPaise' } } },
         { $sort: { totalPaise: -1 } },
       ]),
       Complaint.countDocuments({ property, status: { $in: OPEN_STATUSES } }),
       Complaint.countDocuments({ property, status: { $in: OPEN_STATUSES }, slaDueAt: { $lt: new Date() } }),
-      Complaint.aggregate([{ $match: { property, status: { $in: OPEN_STATUSES } } }, { $group: { _id: { $ifNull: ['$priority', 'unset'] }, n: { $sum: 1 } } }]),
+      agg(Complaint, [{ $match: { property, status: { $in: OPEN_STATUSES } } }, { $group: { _id: { $ifNull: ['$priority', 'unset'] }, n: { $sum: 1 } } }]),
       Stay.countDocuments({ property, status: 'active', reservationTimer: { $exists: true }, checkInDate: { $gte: today, $lte: soon } }),
       Stay.find({ property, status: 'active', reservationTimer: { $exists: true }, checkInDate: { $gte: today, $lte: soon } }).sort({ checkInDate: 1 }).limit(5).populate('resident', 'fullName').lean(),
       Stay.countDocuments({ property, status: 'active', expectedCheckOutDate: { $gte: today, $lte: soon } }),
@@ -172,10 +175,10 @@ export const occupancySeries = async (propertyId, { from, to }) => {
   if (days > MAX_SERIES_DAYS) return { error: `Range too long (max ${MAX_SERIES_DAYS} days)` };
 
   const [beds, opening, ins, outs] = await Promise.all([
-    Bed.aggregate([{ $match: { property, status: { $ne: 'inactive' } } }, { $group: { _id: '$status', n: { $sum: 1 } } }]),
+    agg(Bed, [{ $match: { property, status: { $ne: 'inactive' } } }, { $group: { _id: '$status', n: { $sum: 1 } } }]),
     Stay.countDocuments({ property, checkInDate: { $lte: start }, $or: [{ actualCheckOutDate: { $exists: false } }, { actualCheckOutDate: { $gt: start } }] }),
-    Stay.aggregate([{ $match: { property, checkInDate: { $gt: start, $lte: end } } }, { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$checkInDate' } }, n: { $sum: 1 } } }]),
-    Stay.aggregate([{ $match: { property, actualCheckOutDate: { $gt: start, $lte: end } } }, { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$actualCheckOutDate' } }, n: { $sum: 1 } } }]),
+    agg(Stay, [{ $match: { property, checkInDate: { $gt: start, $lte: end } } }, { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$checkInDate' } }, n: { $sum: 1 } } }]),
+    agg(Stay, [{ $match: { property, actualCheckOutDate: { $gt: start, $lte: end } } }, { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$actualCheckOutDate' } }, n: { $sum: 1 } } }]),
   ]);
 
   const totalBeds = beds.reduce((s, b) => s + b.n, 0);
@@ -205,7 +208,7 @@ const withResident = [
 export const collections = async (propertyId, range) => {
   const property = oid(propertyId);
   const periodKey = periodsOverlapping(range);
-  const rows = await RentCharge.aggregate([
+  const rows = await agg(RentCharge, [
     ...chargeLedgerStages({ property, periodKey }),
     { $group: { _id: '$resident', ...totals, charges: { $sum: 1 } } },
     ...withResident,
@@ -230,7 +233,7 @@ export const outstanding = async (propertyId, today = businessToday()) => {
   const bucket = { $switch: { branches: [{ case: { $lte: [ageDays, 15] }, then: '0-15' }, { case: { $lte: [ageDays, 30] }, then: '16-30' }, { case: { $lte: [ageDays, 60] }, then: '31-60' }], default: '60+' } };
   const inBucket = (name) => ({ $sum: { $cond: [{ $eq: ['$bucket', name] }, '$outstandingPaise', 0] } });
 
-  const rows = await RentCharge.aggregate([
+  const rows = await agg(RentCharge, [
     ...chargeLedgerStages({ property, status: { $ne: 'waived' } }),
     { $match: { outstandingPaise: { $gt: 0 } } },
     { $addFields: { bucket } },
@@ -258,8 +261,8 @@ export const trend = async (propertyId, months, now = new Date()) => {
     key = periodKeyOfInstant(new Date(Date.UTC(y, m - 2, 15)));
   }
   const [rentRows, expenseRows] = await Promise.all([
-    RentCharge.aggregate([...chargeLedgerStages({ property, periodKey: { $in: keys } }), { $group: { _id: '$periodKey', ...totals } }]),
-    Expense.aggregate([{ $match: { property, isVoided: false, paymentStatus: 'paid', periodKey: { $in: keys } } }, { $group: { _id: '$periodKey', totalPaise: { $sum: '$amountPaise' } } }]),
+    agg(RentCharge, [...chargeLedgerStages({ property, periodKey: { $in: keys } }), { $group: { _id: '$periodKey', ...totals } }]),
+    agg(Expense, [{ $match: { property, isVoided: false, paymentStatus: 'paid', periodKey: { $in: keys } } }, { $group: { _id: '$periodKey', totalPaise: { $sum: '$amountPaise' } } }]),
   ]);
   const rent = new Map(rentRows.map((r) => [r._id, r]));
   const exp = new Map(expenseRows.map((r) => [r._id, r.totalPaise]));
@@ -276,7 +279,7 @@ export const expensesReport = async (propertyId, { from, to, groupBy = 'category
   const property = oid(propertyId);
   const today = businessToday();
   const range = dayRange(from ?? addDays(today, -180), to ?? today);
-  const rows = await Expense.aggregate([
+  const rows = await agg(Expense, [
     { $match: { property, isVoided: false, paymentStatus: 'paid', paidAt: { $gte: range.start, $lt: range.end } } },
     { $group: { _id: groupBy === 'month' ? '$periodKey' : '$category', totalPaise: { $sum: '$amountPaise' }, count: { $sum: 1 } } },
     { $sort: groupBy === 'month' ? { _id: 1 } : { totalPaise: -1 } },
@@ -304,7 +307,7 @@ export const exportSpec = (type, propertyId, { from, to }) => {
       filename: `stayos-charges-${stamp}.csv`,
       headers: ['periodKey', 'resident', 'dueDate', 'status', 'amountPaise', 'discountPaise', 'netDuePaise', 'paidPaise', 'outstandingPaise'],
       cursor: () =>
-        RentCharge.aggregate([
+        agg(RentCharge, [
           ...chargeLedgerStages({ property, ...(from || to ? { periodKey: periodsOverlapping({ from, to }) } : {}) }),
           ...nameLookup('resident', 'r'),
           { $sort: { periodKey: 1, dueDate: 1 } },
@@ -317,7 +320,7 @@ export const exportSpec = (type, propertyId, { from, to }) => {
       filename: `stayos-payments-${stamp}.csv`,
       headers: ['receiptNumber', 'paidAt', 'resident', 'method', 'reference', 'status', 'isReversal', 'amountPaise', 'advancePaise'],
       cursor: () =>
-        Payment.aggregate([{ $match: { property, ...instantRange('paidAt') } }, ...nameLookup('resident', 'r'), { $sort: { paidAt: 1, receiptNumber: 1 } }]).cursor(),
+        agg(Payment, [{ $match: { property, ...instantRange('paidAt') } }, ...nameLookup('resident', 'r'), { $sort: { paidAt: 1, receiptNumber: 1 } }]).cursor(),
       toRow: (p) => [p.receiptNumber, iso(p.paidAt), p.r?.fullName, p.method, p.reference, p.status, Boolean(p.reversalOf), p.amountPaise, p.advancePaise ?? 0],
     };
   }
@@ -325,7 +328,7 @@ export const exportSpec = (type, propertyId, { from, to }) => {
     return {
       filename: `stayos-expenses-${stamp}.csv`,
       headers: ['paidAt', 'periodKey', 'category', 'paymentStatus', 'vendor', 'description', 'receiptUrl', 'amountPaise'],
-      cursor: () => Expense.aggregate([{ $match: { property, isVoided: false, ...instantRange('paidAt') } }, { $sort: { paidAt: 1 } }]).cursor(),
+      cursor: () => agg(Expense, [{ $match: { property, isVoided: false, ...instantRange('paidAt') } }, { $sort: { paidAt: 1 } }]).cursor(),
       toRow: (e) => [iso(e.paidAt), e.periodKey, e.category, e.paymentStatus, e.vendor, e.description, e.receiptUrl, e.amountPaise],
     };
   }
@@ -333,7 +336,7 @@ export const exportSpec = (type, propertyId, { from, to }) => {
     filename: `stayos-residents-${stamp}.csv`,
     headers: ['fullName', 'phone', 'email', 'status', 'room', 'bed', 'checkInDate', 'monthlyRentPaise', 'depositPaise'],
     cursor: () =>
-      Resident.aggregate([
+      agg(Resident, [
         { $match: { property } },
         { $lookup: { from: 'stays', let: { id: '$_id' }, pipeline: [{ $match: { $expr: { $and: [{ $eq: ['$resident', '$$id'] }, { $eq: ['$status', 'active'] }] } } }], as: 's' } },
         { $unwind: { path: '$s', preserveNullAndEmptyArrays: true } },

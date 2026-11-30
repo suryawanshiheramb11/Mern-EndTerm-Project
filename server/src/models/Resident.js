@@ -7,7 +7,7 @@ export const ID_VERIFICATION_STATUSES = ['pending', 'verified', 'not_required'];
 
 const residentSchema = new mongoose.Schema(
   {
-    property: { type: mongoose.Schema.Types.ObjectId, ref: 'Property', required: true, index: true },
+    property: { type: mongoose.Schema.Types.ObjectId, ref: 'Property', required: true },
     fullName: { type: String, required: true, trim: true, minlength: 2, maxlength: 100 },
     phone: { type: String, required: true, trim: true },
     email: { type: String, lowercase: true, trim: true },

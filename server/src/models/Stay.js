@@ -19,11 +19,11 @@ const ref = (model, extra = {}) => ({ type: mongoose.Schema.Types.ObjectId, ref:
  */
 const staySchema = new mongoose.Schema(
   {
-    property: ref('Property', { required: true, index: true }),
-    resident: ref('Resident', { required: true, index: true }),
+    property: ref('Property', { required: true }),
+    resident: ref('Resident', { required: true }),
     room: ref('Room', { required: true }),
-    bed: ref('Bed', { required: true, index: true }),
-    status: { type: String, enum: STAY_STATUSES, default: 'active', index: true },
+    bed: ref('Bed', { required: true }),
+    status: { type: String, enum: STAY_STATUSES, default: 'active' },
     checkInDate: { type: Date, required: true },
     expectedCheckOutDate: { type: Date },
     actualCheckOutDate: { type: Date },
@@ -51,15 +51,18 @@ const staySchema = new mongoose.Schema(
 staySchema.index({ bed: 1, status: 1 });
 staySchema.index({ resident: 1, status: 1 });
 staySchema.index({ property: 1, status: 1 });
+// Cross-property daily jobs (check-out and check-in reminders) scan by date, not by tenant.
+staySchema.index({ status: 1, expectedCheckOutDate: 1 });
+staySchema.index({ status: 1, checkInDate: 1 });
 
 // Database-level guarantees behind the application checks: at most one active stay per bed, and
 // per resident (a resident belongs to exactly one property, so this is "per property" too).
 staySchema.index(
-  { bed: 1 },
+  { property: 1, bed: 1 },
   { unique: true, partialFilterExpression: { status: 'active' }, name: 'uniq_active_stay_per_bed' },
 );
 staySchema.index(
-  { resident: 1 },
+  { property: 1, resident: 1 },
   { unique: true, partialFilterExpression: { status: 'active' }, name: 'uniq_active_stay_per_resident' },
 );
 

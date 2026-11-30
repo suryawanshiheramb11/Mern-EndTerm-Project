@@ -1,3 +1,4 @@
+import { DateField } from '../../components/pickers/Picker.jsx';
 import { isOwnerLike } from '../../lib/roles.js';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -109,7 +110,7 @@ export default function CheckoutModal({ stay, onClose }) {
 
         {step === 1 && (
           <>
-            <Field label="Check-out date" type="date" required min={stay.checkInDate.slice(0, 10)} max={todayISO()} value={date} onChange={(e) => setDate(e.target.value)} />
+            <DateField label="Check-out date" required min={stay.checkInDate.slice(0, 10)} max={todayISO()} value={date} onChange={(e) => setDate(e.target.value)} />
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-medium text-slate-700">Deposit deductions</h3>

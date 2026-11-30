@@ -30,7 +30,7 @@ const deductionSchema = new mongoose.Schema(
  */
 const refundSchema = new mongoose.Schema(
   {
-    property: ref('Property', { required: true, index: true }),
+    property: ref('Property', { required: true }),
     resident: ref('Resident', { required: true, index: true }),
     stay: ref('Stay', { required: true }),
     type: { type: String, enum: REFUND_TYPES, default: 'deposit' },
@@ -41,7 +41,7 @@ const refundSchema = new mongoose.Schema(
     outstandingRentPaise: { ...paiseField(), default: 0 },
     outstandingRentDeductedPaise: { ...paiseField(), default: 0 },
     refundablePaise: { ...paiseField(), required: true },
-    status: { type: String, enum: REFUND_STATUSES, default: 'pending_approval', index: true },
+    status: { type: String, enum: REFUND_STATUSES, default: 'pending_approval' },
     approvedBy: ref('User'),
     approvedAt: { type: Date },
     method: { type: String, enum: REFUND_METHODS },
@@ -53,7 +53,7 @@ const refundSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-refundSchema.index({ stay: 1 }, { unique: true });
+refundSchema.index({ property: 1, stay: 1 }, { unique: true });
 refundSchema.index({ property: 1, status: 1 });
 
 refundSchema.pre('validate', function checkTotals(next) {

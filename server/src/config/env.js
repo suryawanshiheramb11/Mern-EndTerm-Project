@@ -45,6 +45,8 @@ export const env = Object.freeze({
   NODE_ENV: process.env.NODE_ENV ?? 'development',
   PORT: port,
   MONGO_URI: process.env.MONGO_URI,
+  // Connections per app instance. Add instances (horizontal) rather than raising this much.
+  MONGO_MAX_POOL: Number(process.env.MONGO_MAX_POOL ?? 20),
   JWT_SECRET: process.env.JWT_SECRET,
   JWT_EXPIRES: process.env.JWT_EXPIRES ?? '15m',
   CLIENT_URL: process.env.CLIENT_URL,

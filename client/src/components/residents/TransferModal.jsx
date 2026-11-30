@@ -1,3 +1,4 @@
+import { DateField } from '../../components/pickers/Picker.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ModalForm from '../ModalForm.jsx';
@@ -37,9 +38,8 @@ export default function TransferModal({ stay, propertyId, onClose }) {
       ) : (
         <>
           <SelectField label="New bed" required options={options} value={bedId} onChange={set('bedId')} />
-          <Field
+          <DateField
             label="Transfer date"
-            type="date"
             required
             min={stay.checkInDate.slice(0, 10)}
             max={todayISO()}

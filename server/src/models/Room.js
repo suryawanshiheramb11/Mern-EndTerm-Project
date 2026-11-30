@@ -5,7 +5,7 @@ export const ROOM_STATUSES = ['active', 'inactive', 'maintenance'];
 
 const roomSchema = new mongoose.Schema(
   {
-    property: { type: mongoose.Schema.Types.ObjectId, ref: 'Property', required: true, index: true },
+    property: { type: mongoose.Schema.Types.ObjectId, ref: 'Property', required: true },
     number: { type: String, required: true, trim: true },
     floor: { type: Number, default: 0 },
     capacity: { type: Number, required: true, min: 1 },

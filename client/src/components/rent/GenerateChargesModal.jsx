@@ -1,3 +1,4 @@
+import { MonthField } from '../../components/pickers/Picker.jsx';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import ModalForm from '../ModalForm.jsx';
@@ -40,7 +41,7 @@ export default function GenerateChargesModal({ propertyId, defaultPeriod, onClos
 
   return (
     <ModalForm title="Generate rent charges" onClose={onClose} onSubmit={onSubmit} submitLabel={preview?.created ? `Create ${preview.created} charge(s)` : 'Generate'}>
-      <Field label="Month" type="month" required value={periodKey} onChange={(e) => setPeriodKey(e.target.value)} />
+      <MonthField label="Month" value={periodKey} onChange={(e) => setPeriodKey(e.target.value)} />
       <ErrorBanner error={error} />
       {preview && (
         <div className="space-y-2">

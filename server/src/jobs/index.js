@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 import { runOverdueReconcile } from './overdueReconcile.js';
@@ -12,6 +13,22 @@ export const JOBS = Object.freeze({
 
 export const runJob = (name, options) => JOBS[name](options);
 
+/**
+ * Lets every app instance run the scheduler while each daily job still runs once: the first instance to
+ * insert the (job, day) row wins and the rest skip it. Rows expire after a week.
+ */
+export const claimRun = async (name, now = new Date()) => {
+  const col = mongoose.connection.collection('joblocks');
+  await col.createIndex({ at: 1 }, { expireAfterSeconds: 7 * 24 * 60 * 60 });
+  try {
+    await col.insertOne({ _id: `${name}:${now.toISOString().slice(0, 10)}`, at: now, host: process.env.HOSTNAME ?? process.pid });
+    return true;
+  } catch (err) {
+    if (err?.code === 11000) return false;
+    throw err;
+  }
+};
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 // 02:00 IST is 20:30 UTC the previous day.
 const msUntilNextRun = (now = new Date()) => {
@@ -23,7 +40,7 @@ const msUntilNextRun = (now = new Date()) => {
 /**
  * Daily scheduler, started only when ENABLE_CRON=true. It is a plain timer so no cron package is
  * needed; to move to node-cron or an external scheduler, call runJob(name) from that instead.
- * Run only one scheduler per deployment (notification dedupe keeps accidental repeats harmless).
+ * Any number of instances may enable it: claimRun makes each job run once per day.
  */
 export const startScheduler = () => {
   if (!env.ENABLE_CRON) return null;
@@ -31,6 +48,10 @@ export const startScheduler = () => {
   const tick = async () => {
     for (const name of Object.keys(JOBS)) {
       try {
+        if (!(await claimRun(name))) {
+          logger.info(`Job ${name} already ran on another instance`);
+          continue;
+        }
         logger.info(`Job ${name}`, JSON.stringify(await runJob(name)));
       } catch (err) {
         logger.error(`Job ${name} failed`, err);

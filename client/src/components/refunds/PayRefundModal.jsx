@@ -1,3 +1,4 @@
+import { DateField } from '../../components/pickers/Picker.jsx';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import ModalForm from '../ModalForm.jsx';
@@ -27,7 +28,7 @@ export default function PayRefundModal({ refund, onClose }) {
       <p className="text-sm text-slate-600">Only confirm once the money has actually been handed over or transferred.</p>
       <SelectField label="Method" options={METHODS} value={f.method} onChange={set('method')} />
       <Field label={f.method === 'cash' ? 'Reference (optional)' : 'Reference (UTR / txn id)'} required={f.method !== 'cash'} maxLength={100} value={f.reference} onChange={set('reference')} />
-      <Field label="Paid on" type="date" max={todayISO()} required value={f.paidAt} onChange={set('paidAt')} />
+      <DateField label="Paid on" max={todayISO()} required value={f.paidAt} onChange={set('paidAt')} />
     </ModalForm>
   );
 }

@@ -1,3 +1,4 @@
+import { DateField } from '../../components/pickers/Picker.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ModalForm from '../ModalForm.jsx';
@@ -74,16 +75,15 @@ export default function AssignBedModal({ resident, initialBedId, onClose, onInvi
           <SelectField label="Action" options={ACTIONS} value={f.action} onChange={setAction} />
           <SelectField label="Bed" required options={options} value={bedId} onChange={set('bedId')} />
           <div className="grid grid-cols-2 gap-3">
-            <Field
+            <DateField
               label={f.action === 'reserve' ? 'Arrival date' : 'Check-in date'}
-              type="date"
               required
               min={f.action === 'reserve' ? addDaysISO(todayISO(), 1) : addDaysISO(todayISO(), -1)}
               max={f.action === 'reserve' ? undefined : todayISO()}
               value={f.checkInDate}
               onChange={set('checkInDate')}
             />
-            <Field label="Expected check-out" type="date" min={addDaysISO(f.checkInDate, 1)} value={f.expected} onChange={set('expected')} />
+            <DateField label="Expected check-out" min={addDaysISO(f.checkInDate, 1)} value={f.expected} onChange={set('expected')} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Field

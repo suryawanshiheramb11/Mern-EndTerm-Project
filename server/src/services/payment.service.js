@@ -122,7 +122,7 @@ export const planAllocations = async ({ propertyId, residentId, amountPaise, all
 
 /* ---------------- recording ---------------- */
 
-const findByKey = (key) => Payment.findOne({ idempotencyKey: key }).lean();
+const findByKey = (propertyId, key) => Payment.findOne({ property: propertyId, idempotencyKey: key }).lean();
 
 const assertSameRequest = (existing, { residentId, amountPaise }) => {
   if (String(existing.resident) !== String(residentId) || existing.amountPaise !== amountPaise) {
@@ -221,7 +221,7 @@ export const recordPayment = async (input) => {
 
   const key = namespacedKey(propertyId, idempotencyKey);
   if (key) {
-    const existing = await findByKey(key);
+    const existing = await findByKey(propertyId, key);
     if (existing) {
       assertSameRequest(existing, input);
       return { payment: existing, replayed: true };
@@ -422,7 +422,7 @@ export const getReceipt = async (user, id) => {
   const payment = await getPayment(user, id);
   const [property, reversalEntry] = await Promise.all([
     Property.findById(payment.property, { name: 1, address: 1, contact: 1, code: 1 }).lean(),
-    payment.status === 'reversed' ? Payment.findOne({ reversalOf: payment._id }, { receiptNumber: 1 }).lean() : null,
+    payment.status === 'reversed' ? Payment.findOne({ property: payment.property, reversalOf: payment._id }, { receiptNumber: 1 }).lean() : null,
   ]);
   return {
     receiptNumber: payment.receiptNumber,

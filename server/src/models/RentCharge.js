@@ -29,10 +29,10 @@ const adjustmentSchema = new mongoose.Schema(
  */
 const rentChargeSchema = new mongoose.Schema(
   {
-    property: ref('Property', { required: true, index: true }),
+    property: ref('Property', { required: true }),
     resident: ref('Resident', { required: true, index: true }),
     stay: ref('Stay', { required: true, index: true }),
-    periodKey: { type: String, required: true, match: PERIOD_KEY_RE, index: true },
+    periodKey: { type: String, required: true, match: PERIOD_KEY_RE },
     periodStart: { type: Date, required: true },
     periodEnd: { type: Date, required: true },
     amountPaise: { ...paiseField(), required: true },
@@ -40,15 +40,17 @@ const rentChargeSchema = new mongoose.Schema(
     adjustments: { type: [adjustmentSchema], default: [] },
     netDuePaise: { ...paiseField(), required: true },
     paidPaise: { ...paiseField(), default: 0 },
-    dueDate: { type: Date, required: true, index: true },
-    status: { type: String, enum: CHARGE_STATUSES, default: 'pending', index: true },
+    dueDate: { type: Date, required: true },
+    status: { type: String, enum: CHARGE_STATUSES, default: 'pending' },
     notes: { type: String, trim: true, maxlength: 500 },
   },
   { timestamps: true },
 );
 
 // Idempotency: one charge per stay per period, enforced by the database.
-rentChargeSchema.index({ stay: 1, periodKey: 1 }, { unique: true });
+rentChargeSchema.index({ property: 1, stay: 1, periodKey: 1 }, { unique: true });
+// The daily reminder and overdue jobs scan across properties by status and due date.
+rentChargeSchema.index({ status: 1, dueDate: 1 });
 rentChargeSchema.index({ property: 1, status: 1, dueDate: 1 });
 rentChargeSchema.index({ resident: 1, periodKey: 1 });
 

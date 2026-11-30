@@ -32,19 +32,19 @@ const historySchema = new mongoose.Schema({
 
 const complaintSchema = new mongoose.Schema(
   {
-    property: ref('Property', { required: true, index: true }),
+    property: ref('Property', { required: true }),
     resident: ref('Resident', { required: true, index: true }),
     stay: ref('Stay', { required: true, index: true }),
     room: ref('Room'),
     bed: ref('Bed'),
-    complaintNumber: { type: String, required: true, unique: true },
+    complaintNumber: { type: String, required: true },
     category: { type: String, enum: COMPLAINT_CATEGORIES, required: true },
     title: { type: String, required: true, trim: true, minlength: 3, maxlength: 120 },
     description: { type: String, required: true, trim: true, minlength: 3, maxlength: 2000 },
     urgency: { type: String, enum: URGENCIES, required: true },
     priority: { type: String, enum: PRIORITIES }, // set by staff when assigning
     attachments: { type: [attachmentSchema], default: [] },
-    status: { type: String, enum: COMPLAINT_STATUSES, default: 'new', index: true },
+    status: { type: String, enum: COMPLAINT_STATUSES, default: 'new' },
     assignedTo: ref('User'),
     statusHistory: { type: [historySchema], default: [] },
     resolutionNotes: { type: String, trim: true, maxlength: 2000 },
@@ -58,6 +58,7 @@ const complaintSchema = new mongoose.Schema(
 );
 
 complaintSchema.index({ property: 1, status: 1 });
+complaintSchema.index({ property: 1, complaintNumber: 1 }, { unique: true });
 complaintSchema.index({ assignedTo: 1, status: 1 });
 complaintSchema.index({ slaDueAt: 1, status: 1 });
 
