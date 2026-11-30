@@ -422,7 +422,7 @@ export default function Landing() {
         <section className="px-4 pb-16 sm:px-6 sm:pb-20">
           <div className="mx-auto max-w-6xl rounded-[1.5rem] bg-accent px-5 py-12 text-center sm:rounded-[2rem] sm:px-12 sm:py-20">
             <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight text-onaccent sm:text-5xl">Your next rent day can be the easy one.</h2>
-            <p className="mx-auto mt-4 max-w-xl text-lg text-onaccent/90">Try the complete software free for 14 days, then ₹159 a month. Add a property and bring your first resident in today.</p>
+            <p className="mx-auto mt-4 max-w-xl text-lg text-onaccent/90">Try the complete software free for 14 days, then just ₹29 per bed a month. Add a property and bring your first resident in today.</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link to="/register" className={`${button} bg-white text-accent-ink hover:opacity-90`}>Start your 14-day free trial</Link>
               <Link to="/login" className={`${button} border border-white/60 text-onaccent hover:bg-white/10`}>Log in</Link>

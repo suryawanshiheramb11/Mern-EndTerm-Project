@@ -63,7 +63,8 @@ export default function BillingPage() {
     }
   };
 
-  const perMonth = plan?.pricePerMonthPaise ?? 0;
+  const perMonth = plan?.pricePerMonthPaise ?? 0; // beds x price per bed, worked out by the server
+  const beds = plan?.beds ?? 1;
   return (
     <div className="max-w-2xl space-y-6">
       <h1 className="page-title">Plan &amp; billing</h1>
@@ -74,10 +75,11 @@ export default function BillingPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[13px] font-medium text-slate-500">Current plan</p>
-            <p className="mt-1 text-xl font-semibold tracking-tight text-slate-800">StayOS · {formatPaise(perMonth)} / month</p>
+            <p className="mt-1 text-xl font-semibold tracking-tight text-slate-800">StayOS · {formatPaise(plan?.pricePerBedPaise ?? 0)} per bed / month</p>
           </div>
           <span className={`rounded-full px-3 py-1 text-xs font-semibold ${status.tone}`}>{status.label}</span>
         </div>
+        <p className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-600">You have <strong className="text-slate-800">{beds} bed{beds === 1 ? '' : 's'}</strong>, so one month is <strong className="text-slate-800">{formatPaise(perMonth)}</strong>. The price follows your bed count when you pay.</p>
         <dl className="grid gap-4 text-sm sm:grid-cols-3">
           <div><dt className="text-slate-500">{plan?.status === 'trialing' ? 'Trial ends' : 'Access until'}</dt><dd className="mt-1 font-medium text-slate-800">{plan ? date(plan.accessUntil) : '—'}</dd></div>
           <div><dt className="text-slate-500">Days left</dt><dd className="mt-1 font-medium text-slate-800">{plan?.daysLeft ?? 0}</dd></div>

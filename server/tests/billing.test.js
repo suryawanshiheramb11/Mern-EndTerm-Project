@@ -9,6 +9,8 @@ import { Subscription } from '../src/models/Subscription.js';
 import { User } from '../src/models/User.js';
 import { makeProperty, password, registerOwner, wipeAll } from './helpers.js';
 
+const PER_BED = () => env.PLAN_PRICE_PER_BED_RUPEES * 100;
+
 beforeAll(async () => {
   await mongoose.connect(env.MONGO_URI);
   await ensureIndexes();
@@ -54,7 +56,8 @@ describe('owner plan', () => {
   it('starts every owner on a free trial', async () => {
     const owner = await registerOwner();
     const { plan, canPay } = (await owner.get('/api/billing')).body.data;
-    expect(plan).toMatchObject({ status: 'trialing', daysLeft: env.TRIAL_DAYS, pricePerMonthPaise: env.PLAN_PRICE_RUPEES * 100 });
+    // No beds yet: billed as one bed at the per-bed price.
+    expect(plan).toMatchObject({ status: 'trialing', daysLeft: env.TRIAL_DAYS, beds: 1, pricePerBedPaise: PER_BED(), pricePerMonthPaise: PER_BED() });
     expect(canPay).toBe(true);
   });
 
@@ -73,12 +76,13 @@ describe('owner plan', () => {
 
   it('reopens the workspace after a verified Razorpay payment, once per payment', async () => {
     const owner = await registerOwner();
+    await makeProperty(owner, { beds: 10 });
     await owner.get('/api/billing');
     await expireTrial(owner.userId);
     const gw = stubGateway();
 
     const order = (await owner.post('/api/billing/order').send({ months: 2 })).body.data.order;
-    expect(order.amountPaise).toBe(env.PLAN_PRICE_RUPEES * 100 * 2);
+    expect(order.amountPaise).toBe(10 * PER_BED() * 2); // 10 beds, 2 months
     gw.capture('pay_PLAN0001', order.orderId);
     const body = { razorpay_order_id: order.orderId, razorpay_payment_id: 'pay_PLAN0001', razorpay_signature: sign(order.orderId, 'pay_PLAN0001') };
 

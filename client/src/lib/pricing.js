@@ -1,5 +1,6 @@
-// The ONLY place the plan price lives. Display-only: nothing on the server bills from this file.
+// The ONLY place the plan price lives on the client. Display-only: the server bills from its own setting
+// (PLAN_PRICE_PER_BED_RUPEES) and counts the owner's beds itself.
 export const PRICING = Object.freeze({
-  perMonthRupees: 159,
+  perBedPerMonthRupees: 29,
   trialDays: 14,
 });

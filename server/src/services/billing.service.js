@@ -2,17 +2,26 @@ import { env } from '../config/env.js';
 import { Subscription } from '../models/Subscription.js';
 import { User } from '../models/User.js';
 import { Property } from '../models/Property.js';
+import { Bed } from '../models/Bed.js';
 import { ApiError } from '../utils/ApiError.js';
 
 /*
- * Owner plan: TRIAL_DAYS free from sign-up, then PLAN_PRICE_RUPEES per 30 days, paid through Razorpay
+ * Owner plan: TRIAL_DAYS free from sign-up, then PLAN_PRICE_PER_BED_RUPEES per bed per 30 days, paid through Razorpay
  * (see razorpay.service.js). Staff and students ride on their owner's plan; superadmin is never gated.
  */
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const PERIOD_DAYS = 30;
 
-const view = (sub) => {
+/** Beds the owner is billed for: every bed in their active properties that is not retired (at least one). */
+export const billableBeds = async (ownerId) => {
+  const properties = await Property.find({ owner: ownerId, isActive: true }).distinct('_id');
+  return Math.max(1, await Bed.countDocuments({ property: { $in: properties }, status: { $ne: 'inactive' } }));
+};
+
+export const monthlyPaise = (beds) => beds * env.PLAN_PRICE_PER_BED_RUPEES * 100;
+
+const view = (sub, beds) => {
   const now = new Date();
   const paid = sub.paidUntil && sub.paidUntil > now;
   const trialing = !paid && sub.trialEndsAt > now;
@@ -23,7 +32,9 @@ const view = (sub) => {
     paidUntil: sub.paidUntil ?? null,
     accessUntil: new Date(Math.max(sub.trialEndsAt, sub.paidUntil ?? 0)),
     daysLeft: Math.max(0, Math.ceil((endsAt - now) / DAY_MS)),
-    pricePerMonthPaise: env.PLAN_PRICE_RUPEES * 100,
+    beds,
+    pricePerBedPaise: env.PLAN_PRICE_PER_BED_RUPEES * 100,
+    pricePerMonthPaise: monthlyPaise(beds),
   };
 };
 
@@ -35,14 +46,15 @@ export const ensureSubscription = async (owner) =>
     { upsert: true, new: true },
   );
 
-export const getPlan = async (owner) => view(await ensureSubscription(owner));
+export const getPlan = async (owner) => view(await ensureSubscription(owner), await billableBeds(owner._id));
 
 /** Extends access by `days` from the later of now and the current paid-until. Idempotent per Razorpay payment id. */
 export const addPaidDays = async (ownerId, { days, source, amountPaise = 0, paymentId, orderId, by }) => {
   const owner = await User.findById(ownerId);
   if (!owner || owner.role !== 'owner') throw ApiError.notFound('Owner not found');
   const sub = await ensureSubscription(owner);
-  if (paymentId && sub.payments.some((p) => p.razorpayPaymentId === paymentId)) return { plan: view(sub), replayed: true };
+  const beds = await billableBeds(owner._id);
+  if (paymentId && sub.payments.some((p) => p.razorpayPaymentId === paymentId)) return { plan: view(sub, beds), replayed: true };
 
   const from = sub.paidUntil && sub.paidUntil > new Date() ? sub.paidUntil : new Date();
   const paidUntil = new Date(from.getTime() + days * DAY_MS);
@@ -51,8 +63,8 @@ export const addPaidDays = async (ownerId, { days, source, amountPaise = 0, paym
     { $set: { paidUntil }, $push: { payments: { source, days, amountPaise, razorpayPaymentId: paymentId, razorpayOrderId: orderId, by } } },
     { new: true },
   );
-  if (!updated) return { plan: view(await Subscription.findById(sub._id)), replayed: true }; // lost a race with the same payment
-  return { plan: view(updated), replayed: false };
+  if (!updated) return { plan: view(await Subscription.findById(sub._id), beds), replayed: true }; // lost a race with the same payment
+  return { plan: view(updated, beds), replayed: false };
 };
 
 /** Which owner's plan covers this user's writes, or null when none applies (students, superadmin). */
