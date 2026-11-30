@@ -53,6 +53,8 @@ const PUBLIC = new Set([
   // Sign-in methods added later: each verifies a credential of its own (Google token, emailed code).
   'GET /api/auth/config', 'POST /api/auth/google', 'POST /api/auth/otp/request', 'POST /api/auth/otp/verify',
   'POST /api/webhooks/razorpay',
+  // Emailed leave-approval link: the single-use unguessable token in the URL is the credential.
+  'GET /api/leaves/approval/:token', 'POST /api/leaves/approval/:token',
 ]);
 
 describe('route inventory', () => {

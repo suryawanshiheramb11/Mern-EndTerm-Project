@@ -19,11 +19,13 @@ const notificationSchema = new mongoose.Schema(
       email: { type: String, enum: ['sent', 'failed', 'skipped'], default: 'skipped' },
     },
     // `<event key>:<userId>`: one row per event per recipient, however often the event fires.
-    dedupeKey: { type: String, unique: true, sparse: true },
+    dedupeKey: { type: String },
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );
 
+// Unique per user (the key already ends in the user id), so the shard key (user) leads the index.
+notificationSchema.index({ user: 1, dedupeKey: 1 }, { unique: true, partialFilterExpression: { dedupeKey: { $type: 'string' } } });
 notificationSchema.index({ user: 1, readAt: 1 });
 notificationSchema.index({ user: 1, createdAt: -1 });
 // Old notifications age out on their own, so this collection stops growing without bound.

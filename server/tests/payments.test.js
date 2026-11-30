@@ -549,11 +549,12 @@ describe('access control', () => {
 describe('models', () => {
   it('declares the required indexes, including refunds', async () => {
     const names = async (Model) => (await Model.collection.indexes()).map((i) => JSON.stringify(i.key));
-    expect(await names(RentCharge)).toContain(JSON.stringify({ stay: 1, periodKey: 1 }));
+    expect(await names(RentCharge)).toContain(JSON.stringify({ property: 1, stay: 1, periodKey: 1 }));
     expect(await names(RentCharge)).toContain(JSON.stringify({ property: 1, status: 1, dueDate: 1 }));
     const idx = await Payment.collection.indexes();
-    expect(idx.find((i) => i.key.receiptNumber)).toMatchObject({ unique: true });
-    expect(idx.find((i) => i.key.idempotencyKey)).toMatchObject({ unique: true, sparse: true });
+    // Unique per property, so the shard key (property) leads every unique index.
+    expect(idx.find((i) => i.key.receiptNumber)).toMatchObject({ unique: true, key: { property: 1, receiptNumber: 1 } });
+    expect(idx.find((i) => i.key.idempotencyKey)).toMatchObject({ unique: true, key: { property: 1, idempotencyKey: 1 } });
     expect(await names(Payment)).toContain(JSON.stringify({ property: 1, paidAt: -1 }));
     expect(await names(Refund)).toContain(JSON.stringify({ property: 1, status: 1 }));
     expect(await names(Refund)).toContain(JSON.stringify({ resident: 1 }));

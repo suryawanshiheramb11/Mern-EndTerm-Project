@@ -428,9 +428,9 @@ describe('visibility and filters', () => {
     const c = await file(ctx);
     await expect(Complaint.deleteOne({ _id: c.id })).rejects.toThrow();
     const idx = (await Complaint.collection.indexes()).map((i) => JSON.stringify(i.key));
-    for (const key of [{ property: 1, status: 1 }, { assignedTo: 1, status: 1 }, { resident: 1 }, { slaDueAt: 1, status: 1 }, { complaintNumber: 1 }]) {
+    for (const key of [{ property: 1, status: 1 }, { assignedTo: 1, status: 1 }, { resident: 1 }, { slaDueAt: 1, status: 1 }, { property: 1, complaintNumber: 1 }]) {
       expect(idx).toContain(JSON.stringify(key));
     }
-    expect((await Complaint.collection.indexes()).find((i) => i.key.complaintNumber)).toMatchObject({ unique: true });
+    expect((await Complaint.collection.indexes()).find((i) => i.key.complaintNumber)).toMatchObject({ unique: true, key: { property: 1, complaintNumber: 1 } });
   });
 });

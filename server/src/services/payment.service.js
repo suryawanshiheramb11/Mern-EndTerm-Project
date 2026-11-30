@@ -239,7 +239,7 @@ export const recordPayment = async (input) => {
       break;
     } catch (err) {
       if (err instanceof DuplicateKeyError) {
-        const existing = await findByKey(key);
+        const existing = await findByKey(propertyId, key);
         assertSameRequest(existing, input);
         return { payment: existing, replayed: true };
       }

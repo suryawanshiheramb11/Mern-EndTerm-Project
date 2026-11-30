@@ -400,7 +400,7 @@ describe('refund workflow', () => {
 
   it('declares the refund indexes', async () => {
     const idx = await Refund.collection.indexes();
-    expect(idx.find((i) => JSON.stringify(i.key) === '{"stay":1}')).toMatchObject({ unique: true });
+    expect(idx.find((i) => JSON.stringify(i.key) === '{"property":1,"stay":1}')).toMatchObject({ unique: true });
     expect(idx.some((i) => JSON.stringify(i.key) === '{"property":1,"status":1}')).toBe(true);
   });
 });

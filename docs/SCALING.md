@@ -41,7 +41,7 @@ Run as many API instances as you like behind a load balancer. On Vercel this is 
 
 Shard these on `{ property: 1, _id: 1 }`: `payments`, `rentcharges`, `stays`, `residents`, `complaints`, `expenses`, `refunds`, `advances`, `beds`, `rooms`, `auditlogs`.
 
-Shard `notifications` on `{ user: 1, _id: 1 }`.
+Shard `notifications` on `{ user: 1, _id: 1 }` (its unique key is now per user).
 
 Leave these unsharded (small, and they hold global unique keys): `users` (email), `properties` (code), `subscriptions`, `counters`, `refreshtokens`, `leaverequests` (approval link), `loginotps`, `ratelimits`, `joblocks`.
 
