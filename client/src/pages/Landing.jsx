@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Glyph from '../components/site/Glyph.jsx';
 import Reveal from '../components/site/Reveal.jsx';
+import { ScrollProgress, useHeroParallax } from '../components/site/ScrollFx.jsx';
 import { SiteFooter, SiteHeader } from '../components/site/SiteChrome.jsx';
 
 /*
@@ -235,8 +236,8 @@ const h2 = 'text-[1.75rem] font-semibold leading-tight tracking-tight text-slate
 
 function Showcase({ eyebrow, title, body, points, children, flip }) {
   return (
-    <Reveal className="grid items-center gap-10 py-8 sm:py-12 lg:grid-cols-2 lg:gap-16 lg:py-16 2xl:gap-24">
-      <div className={flip ? 'lg:order-2' : ''}>
+    <div className="grid items-center gap-10 py-8 sm:py-12 lg:grid-cols-2 lg:gap-16 lg:py-16 2xl:gap-24">
+      <Reveal variant={flip ? 'right' : 'left'} className={flip ? 'lg:order-2' : ''}>
         <p className="text-sm font-semibold text-accent-ink">{eyebrow}</p>
         <h3 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{title}</h3>
         <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">{body}</p>
@@ -245,39 +246,43 @@ function Showcase({ eyebrow, title, body, points, children, flip }) {
             <li key={t} className="flex items-start gap-3"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent text-onaccent"><Glyph name="check" className="h-3.5 w-3.5" /></span>{t}</li>
           ))}
         </ul>
-      </div>
-      <div className={flip ? 'lg:order-1' : ''}>{children}</div>
-    </Reveal>
+      </Reveal>
+      <Reveal variant="zoom" delay={120} className={flip ? 'lg:order-1' : ''}>{children}</Reveal>
+    </div>
   );
 }
 
 export default function Landing() {
+  const fx = useHeroParallax();
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
+      <ScrollProgress />
       <SiteHeader home />
 
       <main>
-        {/* Hero */}
-        <section className="relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px]" style={{ background: 'radial-gradient(55% 60% at 50% 0%, rgb(var(--accent) / 0.14), transparent 70%)' }} aria-hidden="true" />
-          <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-16 pb-16 pt-14 text-center sm:pt-20">
-            <h1 className="mx-auto max-w-6xl text-[2.1rem] font-semibold leading-[1.08] tracking-tight text-slate-900 min-[400px]:text-[2.6rem] sm:text-6xl lg:text-7xl 2xl:text-8xl">
-              Run your PG.<br />Not the paperwork.
-            </h1>
-            <p className="mx-auto mt-6 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-xl 2xl:text-2xl">
-              Beds, rent, receipts, check-outs and complaints in one place, for owners, wardens, maintenance staff and the students who live there.
-            </p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link to="/register" className={`${button} bg-accent text-onaccent hover:bg-accent-hover`}>Start managing your property <Glyph name="arrow" className="h-4 w-4" /></Link>
-              <Link to="/login" className={`${button} border border-slate-300 bg-white text-slate-800 hover:bg-slate-100`}>Log in</Link>
+        {/* Hero: fills the first screen, so nothing of the next section shows until you scroll. */}
+        <section className="relative flex min-h-[calc(100svh-3.5rem)] flex-col overflow-hidden">
+          <div ref={fx.glow} className="pointer-events-none absolute inset-x-0 top-0 h-[560px] will-change-transform" style={{ background: 'radial-gradient(55% 60% at 50% 0%, rgb(var(--accent) / 0.14), transparent 70%)' }} aria-hidden="true" />
+          <div className="relative mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 pb-24 pt-14 text-center sm:px-6 sm:pb-32 sm:pt-20 lg:px-10 2xl:px-16">
+            <div ref={fx.text} className="will-change-transform">
+              <h1 className="mx-auto max-w-6xl text-[2.1rem] font-semibold leading-[1.08] tracking-tight text-slate-900 min-[400px]:text-[2.6rem] sm:text-6xl lg:text-7xl 2xl:text-8xl">
+                Run your PG.<br />Not the paperwork.
+              </h1>
+              <p className="mx-auto mt-6 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-xl 2xl:text-2xl">
+                Beds, rent, receipts, check-outs and complaints in one place, for owners, wardens, maintenance staff and the students who live there.
+              </p>
+              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                <Link to="/register" className={`${button} bg-accent text-onaccent hover:bg-accent-hover`}>Start managing your property <Glyph name="arrow" className="h-4 w-4" /></Link>
+                <Link to="/login" className={`${button} border border-slate-300 bg-white text-slate-800 hover:bg-slate-100`}>Log in</Link>
+              </div>
+              <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-600">
+                {['14-day free trial', 'Pay by UPI or card', 'Role-based access', 'Works on any phone'].map((t) => (
+                  <li key={t} className="flex items-center gap-1.5"><Glyph name="check" className="h-4 w-4 text-accent-ink" />{t}</li>
+                ))}
+              </ul>
             </div>
-            <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-600">
-              {['14-day free trial', 'Pay by UPI or card', 'Role-based access', 'Works on any phone'].map((t) => (
-                <li key={t} className="flex items-center gap-1.5"><Glyph name="check" className="h-4 w-4 text-accent-ink" />{t}</li>
-              ))}
-            </ul>
-            <div className="mx-auto mt-10 max-w-6xl text-left sm:mt-14"><DashboardMock /></div>
-            <p className="mt-3 text-xs text-slate-500">Sample data shown for illustration.</p>
+            <div ref={fx.mock} className="mx-auto mt-10 w-full max-w-6xl origin-top text-left will-change-transform sm:mt-14"><DashboardMock /></div>
+            <p className="mt-auto pt-16 text-xs text-slate-500 sm:pt-24">Sample data shown for illustration.</p>
           </div>
         </section>
 

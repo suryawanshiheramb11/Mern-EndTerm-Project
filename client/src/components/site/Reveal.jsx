@@ -2,7 +2,8 @@ import { createElement, useEffect, useRef, useState } from 'react';
 
 // Fades and lifts its content in once, the first time it scrolls into view. Content is simply visible when
 // IntersectionObserver is unavailable or the person prefers reduced motion (the CSS also neutralises it).
-export default function Reveal({ as = 'div', delay = 0, className = '', children, ...rest }) {
+// `variant` picks where it comes from: 'up' (default), 'left', 'right' or 'zoom'.
+export default function Reveal({ as = 'div', variant = 'up', delay = 0, className = '', children, ...rest }) {
   const ref = useRef(null);
   const [shown, setShown] = useState(() => typeof IntersectionObserver === 'undefined');
 
@@ -22,5 +23,5 @@ export default function Reveal({ as = 'div', delay = 0, className = '', children
     return () => io.disconnect();
   }, [shown]);
 
-  return createElement(as, { ref, className: `reveal ${shown ? 'is-visible' : ''} ${className}`, style: { transitionDelay: `${delay}ms` }, ...rest }, children);
+  return createElement(as, { ref, className: `reveal reveal--${variant} ${shown ? 'is-visible' : ''} ${className}`, style: { transitionDelay: `${delay}ms` }, ...rest }, children);
 }
