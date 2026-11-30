@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { ALL_ASSIGNABLE } from '../config/permissions.js';
 
-export const USER_ROLES = ['superadmin', 'owner', 'warden', 'student', 'maintenance'];
+export const USER_ROLES = ['superadmin', 'owner', 'warden', 'student', 'maintenance', 'security'];
 export const USER_STATUSES = ['active', 'invited', 'suspended'];
 
 const BCRYPT_ROUNDS = 12;
@@ -43,7 +43,7 @@ const userSchema = new mongoose.Schema(
           _id: false,
           property: { type: mongoose.Schema.Types.ObjectId, ref: 'Property', required: true },
           // Mirrors the user's role at the time access was granted; the user's role is authoritative.
-          role: { type: String, enum: ['warden', 'maintenance'] },
+          role: { type: String, enum: ['warden', 'maintenance', 'security'] },
           permissions: { type: [{ type: String, enum: ALL_ASSIGNABLE }], default: [] },
         },
       ],

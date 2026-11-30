@@ -7,6 +7,9 @@ import Login from './pages/auth/Login.jsx';
 const Register = lazy(() => import('./pages/auth/Register.jsx'));
 const PlatformPage = lazy(() => import('./pages/admin/PlatformPage.jsx'));
 const BillingPage = lazy(() => import('./pages/billing/BillingPage.jsx'));
+const LeavesPage = lazy(() => import('./pages/leaves/LeavesPage.jsx'));
+const StudentLeaves = lazy(() => import('./pages/student/StudentLeaves.jsx'));
+const ApproveLeave = lazy(() => import('./pages/auth/ApproveLeave.jsx'));
 const AccountPage = lazy(() => import('./pages/AccountPage.jsx'));
 const ChangePassword = lazy(() => import('./pages/auth/ChangePassword.jsx'));
 import UrlMask from './components/UrlMask.jsx';
@@ -51,6 +54,7 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/approve-leave" element={<ApproveLeave />} />
       <Route path="/forbidden" element={<Forbidden />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/change-password" element={<ChangePassword />} />
@@ -68,6 +72,7 @@ export default function App() {
             <Route path={`${ROLE_HOME[role]}/properties/:propertyId`} element={<PropertyDetailPage />} />
             {role !== 'maintenance' && <Route path={`${ROLE_HOME[role]}/residents`} element={guard([P.RESIDENTS_VIEW], <ResidentsPage />)} />}
             {role !== 'maintenance' && <Route path={`${ROLE_HOME[role]}/residents/:residentId`} element={guard([P.RESIDENTS_VIEW], <ResidentDetailPage />)} />}
+            {role !== 'maintenance' && <Route path={`${ROLE_HOME[role]}/leaves`} element={<LeavesPage />} />}
             <Route path={`${ROLE_HOME[role]}/complaints`} element={<ComplaintsPage />} />
             <Route path={`${ROLE_HOME[role]}/profile`} element={<AccountPage />} />
             <Route path={`${ROLE_HOME[role]}/notifications`} element={<NotificationsPage />} />
@@ -77,11 +82,20 @@ export default function App() {
         </Route>
       ))}
 
+      <Route element={<ProtectedRoute roles={['security']} />}>
+        <Route element={<AppShell />}>
+          <Route path={ROLE_HOME.security} element={<LeavesPage gate />} />
+          <Route path={`${ROLE_HOME.security}/notifications`} element={<NotificationsPage />} />
+          <Route path={`${ROLE_HOME.security}/profile`} element={<AccountPage />} />
+        </Route>
+      </Route>
+
       <Route element={<ProtectedRoute roles={['student']} />}>
         <Route element={<StudentShell />}>
           <Route path="/student" element={<StudentDashboard />} />
           <Route path="/student/rent" element={<StudentRent />} />
           <Route path="/student/complaints" element={<StudentComplaints />} />
+          <Route path="/student/leaves" element={<StudentLeaves />} />
           <Route path="/student/notifications" element={<NotificationsPage />} />
           <Route path="/student/profile" element={<StudentProfile />} />
         </Route>

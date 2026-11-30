@@ -29,7 +29,7 @@ describe('seed script', () => {
   it('creates a demo-ready database that every invariant agrees with', { timeout: 120000 }, async () => {
     const out = await runSeed({ force: false });
     expect(out.skipped).toBe(false);
-    expect(out.counts).toMatchObject({ rooms: 25, beds: 100, residents: 33, staff: 5, students: 3, refunds: 3, complaints: 10, expenses: 15 });
+    expect(out.counts).toMatchObject({ rooms: 25, beds: 100, residents: 33, staff: 6, students: 3, refunds: 3, complaints: 10, expenses: 15 });
     expect(out.counts.charges).toBe(33 * 3);
     expect(out.counts.payments).toBeGreaterThan(40);
 
@@ -59,7 +59,7 @@ describe('seed script', () => {
 
   it('logs in with the printed credentials and shows real numbers', { timeout: 120000 }, async () => {
     const out = await runSeed({});
-    expect(out.accounts.map((a) => a.role)).toEqual(['superadmin', 'owner', 'warden', 'warden', 'maintenance', 'maintenance', 'maintenance', 'student', 'student', 'student']);
+    expect(out.accounts.map((a) => a.role)).toEqual(['superadmin', 'owner', 'warden', 'warden', 'maintenance', 'maintenance', 'maintenance', 'security', 'student', 'student', 'student']);
 
     const owner = request.agent(app);
     expect((await owner.post('/api/auth/login').send({ email: 'owner@stayos.demo', password: DEMO_PASSWORD })).status).toBe(200);

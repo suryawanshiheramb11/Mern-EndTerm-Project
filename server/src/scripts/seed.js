@@ -114,6 +114,7 @@ export const runSeed = async ({ force = false, log = () => {} } = {}) => {
     ['Imran Maintenance', 'maint1', 'maintenance', DEFAULT_PERMISSIONS.maintenance],
     ['Lakshmi Maintenance', 'maint2', 'maintenance', DEFAULT_PERMISSIONS.maintenance],
     ['Joseph Maintenance', 'maint3', 'maintenance', DEFAULT_PERMISSIONS.maintenance],
+    ['Ganesh Security', 'guard1', 'security', DEFAULT_PERMISSIONS.security],
   ];
   const staff = [];
   for (const [name, handle, role, permissions] of staffSpec) {

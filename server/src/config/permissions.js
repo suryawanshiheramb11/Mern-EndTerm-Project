@@ -13,6 +13,8 @@ export const PERMISSIONS = Object.freeze({
   FINANCES_EDIT: 'finances.edit',
   REPORTS_VIEW: 'reports.view',
   SETTINGS_EDIT: 'settings.edit',
+  LEAVES_MANAGE: 'leaves.manage', // approve or reject leave and late-entry requests
+  LEAVES_VIEW: 'leaves.view', // see approved leaves and record who leaves and returns (security guards)
 
   // Earlier phases' names, kept as aliases of the catalog entries above.
   RESIDENTS_WRITE: 'residents.edit',
@@ -26,6 +28,7 @@ export const PERMISSIONS = Object.freeze({
 export const PERMISSION_CATALOG = Object.freeze([
   'residents.view', 'residents.edit', 'payments.record', 'payments.view', 'complaints.manage',
   'finances.view', 'finances.edit', 'reports.view', 'settings.edit',
+  'leaves.manage', 'leaves.view',
 ]);
 
 // Grants stored by earlier phases are still honoured; new grants use the catalog names.
@@ -38,12 +41,14 @@ const SATISFIED_BY = Object.freeze({
   'payments.record': ['payments:write'],
   'rooms:write': ['settings.edit'],
   'beds:write': ['settings.edit'],
+  'leaves.view': ['leaves.manage'],
 });
 
 export const grantSatisfies = (granted, required) =>
   granted.includes(required) || (SATISFIED_BY[required] ?? []).some((alt) => granted.includes(alt));
 
 export const DEFAULT_PERMISSIONS = Object.freeze({
-  warden: Object.freeze(['residents.view', 'residents.edit', 'payments.record', 'payments.view', 'complaints.manage']),
+  warden: Object.freeze(['residents.view', 'residents.edit', 'payments.record', 'payments.view', 'complaints.manage', 'leaves.manage']),
   maintenance: Object.freeze(['complaints.manage']),
+  security: Object.freeze(['leaves.view']),
 });

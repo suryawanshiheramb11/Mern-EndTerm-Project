@@ -9,13 +9,15 @@ import { ApiError } from '../utils/ApiError.js';
  * Property-scope semantics:
  *   superadmin   -> every active property (platform operator)
  *   owner        -> properties where Property.owner === user._id
- *   warden/staff -> only properties listed in user.propertyAccess, with the required permission
+ *   warden/maintenance/security -> only properties listed in user.propertyAccess, with the required permission
  *   student      -> only the property of their active stay (via Resident.userId)
  *   maintenance  -> only assigned properties (user.propertyAccess), read-only finances
  *
  * Deactivated properties are invisible to everyone. Inaccessible and non-existent properties
  * are indistinguishable (404) so ids of other tenants' properties can't be probed.
  */
+
+const STAFF_ROLES = ['warden', 'maintenance', 'security'];
 
 // A required permission may be a string or a list (any one suffices).
 const holds = (user, propertyId, required) => {
@@ -33,7 +35,7 @@ export const getUserPropertyIds = async (user, { permission } = {}) => {
   if (user.role === 'owner') {
     return Property.find({ owner: user._id, isActive: true }).distinct('_id');
   }
-  if (user.role === 'warden' || user.role === 'maintenance') {
+  if (STAFF_ROLES.includes(user.role)) {
     const granted = user.propertyAccess
       .filter((entry) => !permission || holds(user, entry.property, permission))
       .map((entry) => entry.property);
@@ -50,7 +52,7 @@ export const getUserPropertyIds = async (user, { permission } = {}) => {
 const canReach = async (user, propertyId) => {
   if (user.role === 'superadmin') return Property.exists({ _id: propertyId, isActive: true });
   if (user.role === 'owner') return Property.exists({ _id: propertyId, owner: user._id, isActive: true });
-  if (user.role === 'warden' || user.role === 'maintenance') {
+  if (STAFF_ROLES.includes(user.role)) {
     const granted = user.propertyAccess.some((entry) => String(entry.property) === propertyId);
     return granted && Property.exists({ _id: propertyId, isActive: true });
   }
@@ -75,7 +77,7 @@ export const assertPropertyAccess = async (user, propertyId, { permission } = {}
   if (!permission || user.role === 'owner' || user.role === 'superadmin') return;
 
   // Staff (wardens and maintenance) can hold permissions; nobody else can.
-  if ((user.role !== 'warden' && user.role !== 'maintenance') || !holds(user, id, permission)) {
+  if (!STAFF_ROLES.includes(user.role) || !holds(user, id, permission)) {
     throw ApiError.forbidden('You do not have permission to perform this action');
   }
 };

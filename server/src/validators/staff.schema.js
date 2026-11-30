@@ -3,7 +3,7 @@ import { PERMISSION_CATALOG } from '../config/permissions.js';
 import { nonEmpty, objectId } from './common.js';
 
 const permissions = z.array(z.enum(PERMISSION_CATALOG)).max(PERMISSION_CATALOG.length).transform((list) => [...new Set(list)]);
-const role = z.enum(['warden', 'maintenance']); // students are invited through residents, never here
+const role = z.enum(['warden', 'maintenance', 'security']); // students are invited through residents, never here
 
 export const inviteStaffSchema = z
   .object({

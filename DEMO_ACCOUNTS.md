@@ -25,6 +25,7 @@ Then start the app (`npm run dev` in `server` and in `client`) and open **http:/
 | Maintenance | Imran Maintenance | `maint1@stayos.demo` | Sees only complaints assigned to them ("My tasks"). |
 | Maintenance | Lakshmi Maintenance | `maint2@stayos.demo` | Same, a second assignee. |
 | Maintenance | Joseph Maintenance | `maint3@stayos.demo` | Same, a third assignee. |
+| Security guard | Ganesh Security | `guard1@stayos.demo` | Gate log only: approved leaves and late entries, with **Out** / **In** buttons. Sees nothing else. |
 | Student | Aarav Sharma | `student1@stayos.demo` | Student portal: rent due, pay online (Razorpay), receipts, complaints, profile. |
 | Student | Vivaan Reddy | `student2@stayos.demo` | Same, second resident. |
 | Student | Aditya Nair | `student3@stayos.demo` | Same, third resident. |
@@ -38,7 +39,8 @@ The other 30 residents have no login; they appear in the owner's and wardens' Re
 3. **Warden** (`warden2@stayos.demo`): note there is no Rent or Reports menu, because the owner did not grant it.
 4. **Maintenance** (`maint1@stayos.demo`): only assigned tasks.
 5. **Student** (`student1@stayos.demo`): home screen, Rent → Pay online (Razorpay test mode), Complaints.
-6. **Super admin** (`admin@stayos.demo`): /admin owners table, extend a plan, open any PG.
+6. **Leave & late entry:** as the student open **Leave**, send a late-entry request. The warden and owner are emailed an approve link (in development the email is printed in the server console). Open the link (no sign-in) and approve. Then sign in as `guard1@stayos.demo` and mark the student **In**.
+7. **Super admin** (`admin@stayos.demo`): /admin owners table, extend a plan, open any PG.
 
 ## Razorpay in the demo
 

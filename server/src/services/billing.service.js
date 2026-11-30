@@ -58,7 +58,7 @@ export const addPaidDays = async (ownerId, { days, source, amountPaise = 0, paym
 /** Which owner's plan covers this user's writes, or null when none applies (students, superadmin). */
 export const planOwnerFor = async (user) => {
   if (user.role === 'owner') return user;
-  if (user.role === 'warden' || user.role === 'maintenance') {
+  if (['warden', 'maintenance', 'security'].includes(user.role)) {
     const property = await Property.findOne({ _id: { $in: user.propertyAccess.map((e) => e.property) } }).select('owner').lean();
     return property ? User.findById(property.owner) : null;
   }

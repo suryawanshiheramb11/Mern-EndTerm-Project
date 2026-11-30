@@ -12,7 +12,7 @@ import CredentialsCard from '../CredentialsCard.jsx';
 import { createResident, inviteResident } from '../../services/residents.js';
 import { createStaffLogin, inviteStaff, resetStaffPassword, sendAnnouncement, updateStaff } from '../../services/staff.js';
 
-const ROLES = [{ value: 'warden', label: 'Warden' }, { value: 'maintenance', label: 'Maintenance' }];
+const ROLES = [{ value: 'warden', label: 'Warden' }, { value: 'maintenance', label: 'Maintenance' }, { value: 'security', label: 'Security guard' }];
 
 function PermissionBoxes({ value, onChange }) {
   const toggle = (perm) => onChange(value.includes(perm) ? value.filter((p) => p !== perm) : [...value, perm]);

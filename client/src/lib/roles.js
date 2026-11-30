@@ -4,6 +4,7 @@ export const ROLE_HOME = {
   warden: '/warden',
   student: '/student',
   maintenance: '/maintenance',
+  security: '/security',
 };
 
 // Owners land on the dashboard; the property list lives one level down for them.

@@ -52,14 +52,14 @@ export const inviteStaff = async (owner, propertyId, { email, name, role, permis
 };
 
 const staffUser = async (propertyId, userId) => {
-  const user = await User.findOne({ _id: userId, role: { $in: ['warden', 'maintenance'] }, 'propertyAccess.property': propertyId });
+  const user = await User.findOne({ _id: userId, role: { $in: ['warden', 'maintenance', 'security'] }, 'propertyAccess.property': propertyId });
   if (!user) throw ApiError.notFound('Staff member not found');
   return user;
 };
 
 export const listStaff = async (owner, propertyId) => {
   await assertPropertyAccess(owner, propertyId);
-  const users = await User.find({ role: { $in: ['warden', 'maintenance'] }, 'propertyAccess.property': propertyId }).sort({ name: 1 });
+  const users = await User.find({ role: { $in: ['warden', 'maintenance', 'security'] }, 'propertyAccess.property': propertyId }).sort({ name: 1 });
   return users.map((u) => present(u, propertyId));
 };
 

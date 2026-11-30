@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 export const NOTIFICATION_TYPES = [
   'rent_due_soon', 'rent_overdue', 'payment_recorded', 'complaint_created', 'task_assigned',
-  'complaint_resolved', 'checkin_upcoming', 'checkout_upcoming', 'refund_pending', 'announcement',
+  'complaint_resolved', 'checkin_upcoming', 'checkout_upcoming', 'refund_pending', 'announcement', 'leave_requested', 'leave_decided',
 ];
 
 const notificationSchema = new mongoose.Schema(

@@ -4,12 +4,13 @@ import Icon from '../components/Icon.jsx';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
-// Four destinations: a bottom tab bar on phones (reachable with one thumb), a top bar on wide screens.
-// Notifications live in the bell, so the tab bar stays at four.
+// Five destinations: a bottom tab bar on phones (reachable with one thumb), a top bar on wide screens.
+// Notifications live in the bell, so the tab bar stays at five.
 const TABS = [
   { to: '/student', label: 'Home', icon: 'home', end: true },
   { to: '/student/rent', label: 'Rent', icon: 'rent' },
   { to: '/student/complaints', label: 'Complaints', icon: 'message' },
+  { to: '/student/leaves', label: 'Leave', icon: 'clock' },
   { to: '/student/profile', label: 'Profile', icon: 'user' },
 ];
 
@@ -44,7 +45,7 @@ export default function StudentShell() {
       <main className="mx-auto max-w-3xl space-y-6 p-4 md:py-8"><Outlet /></main>
 
       <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 pb-[env(safe-area-inset-bottom)] md:hidden">
-        <ul className="mx-auto grid max-w-md grid-cols-4">
+        <ul className="mx-auto grid max-w-md grid-cols-5">
           {TABS.map((t) => (
             <li key={t.to}>
               <NavLink to={t.to} end={t.end} className={({ isActive }) => `flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${isActive ? 'text-accent-ink' : 'text-slate-500'}`}>

@@ -9,7 +9,7 @@ import { logger } from '../utils/logger.js';
 import { pageMeta, paginate } from '../utils/pagination.js';
 import { sendEmail } from './emailTransport.js';
 
-const HOME = { owner: '/owner', warden: '/warden', maintenance: '/maintenance', student: '/student' };
+const HOME = { superadmin: '/admin', owner: '/owner', warden: '/warden', maintenance: '/maintenance', security: '/security', student: '/student' };
 const inr = (paise) => `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const date = (d) => new Date(d).toISOString().slice(0, 10);
 const id = (v) => String(v._id ?? v);
@@ -97,6 +97,19 @@ const EVENTS = {
     return [{
       type: 'checkin_upcoming', property: stay.property, to: await staffWith(stay.property, 'residents.edit'), route: (role) => `${HOME[role]}/residents/${id(stay.resident)}`,
       key: `checkin_upcoming:${id(stay)}:${date(stay.checkInDate)}`, title: 'Check-in coming up', body: `${residentName ?? 'A resident'} arrives on ${date(stay.checkInDate)}.`,
+    }];
+  },
+  async leave_requested({ leave, residentName }) {
+    return [{
+      type: 'leave_requested', property: leave.property, to: await staffWith(leave.property, 'leaves.manage'), route: (role) => `${HOME[role]}/leaves`,
+      key: `leave_requested:${id(leave)}`, title: leave.type === 'late_entry' ? 'Late entry requested' : 'Leave requested', body: `${residentName ?? 'A student'} is waiting for your approval.`,
+    }];
+  },
+  async leave_decided({ leave, decision, studentId }) {
+    return [{
+      type: 'leave_decided', property: leave.property, to: [String(studentId)], route: () => '/student/leaves',
+      key: `leave_decided:${id(leave)}:${decision}`, title: decision === 'approve' ? 'Request approved' : 'Request rejected',
+      body: `Your ${leave.type === 'late_entry' ? 'late entry' : 'leave'} request was ${decision === 'approve' ? 'approved' : 'rejected'}${leave.decisionNote ? `: ${leave.decisionNote}` : '.'}`,
     }];
   },
   async announcement({ propertyId, title, body, announcementId }) {
