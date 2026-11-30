@@ -341,8 +341,9 @@ describe('receipts and concurrency', () => {
 
     const numbers = results.map((r) => r.body.data.payment.receiptNumber);
     expect(new Set(numbers).size).toBe(20);
-    expect(numbers.every((n) => /^[A-Z0-9]{7}-\d{6}-\d{4}$/.test(n))).toBe(true);
-    const seqs = numbers.map((n) => Number(n.split('-')[2])).sort((x, y) => x - y);
+    // 7-char property code + yymm + '-' + 4-digit sequence: 16 characters, the GST invoice serial limit.
+    expect(numbers.every((n) => /^[A-Z0-9]{7}\d{4}-\d{4}$/.test(n) && n.length <= 16)).toBe(true);
+    const seqs = numbers.map((n) => Number(n.split('-')[1])).sort((x, y) => x - y);
     expect(seqs).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
     expect((await RentCharge.findById(ctx.charge._id).lean()).paidPaise).toBe(200000);
   });

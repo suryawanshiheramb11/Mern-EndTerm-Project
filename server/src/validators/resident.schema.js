@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { BLOOD_GROUPS, GENDERS, ID_VERIFICATION_STATUSES, RESIDENT_STATUSES } from '../models/Resident.js';
+import { isValidGstin } from '../utils/gst.js';
 import { nonEmpty, objectId, pagination } from './common.js';
 
 const phone = z
@@ -51,6 +52,8 @@ const personal = {
 
 const fields = {
   ...personal,
+  billingName: z.string().trim().max(150),
+  gstin: z.union([z.literal(''), z.string().trim().toUpperCase().refine(isValidGstin, 'Not a valid GSTIN')]),
   fullName: z.string().trim().min(2).max(100),
   phone,
   email: z.string().trim().toLowerCase().email().max(254),
@@ -67,6 +70,8 @@ export const createResidentSchema = z
     emergencyContact: emergencyContact.optional(),
     idVerification: idVerification.optional(),
     notes: fields.notes.optional(),
+    billingName: fields.billingName.optional(),
+    gstin: fields.gstin.optional(),
     ...Object.fromEntries(Object.entries(personal).map(([k, v]) => [k, v.optional()])),
   })
   .strict();

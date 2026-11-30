@@ -133,6 +133,7 @@ const recordOrderPayment = async ({ orderId, paymentId, user }) => {
     amountPaise: order.amount,
     method: 'razorpay',
     reference: paymentId,
+    platformFeePaise: Math.round((order.amount * env.COMMISSION_PERCENT) / 100),
     // Cap at what is still owed; any overpayment (another payment cleared it meanwhile) becomes an advance.
     allocations: [{ chargeId: charge._id, amountPaise: Math.min(order.amount, owed) }].filter((a) => a.amountPaise > 0),
     allowAdvance: true,

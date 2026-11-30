@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PROPERTY_TYPES } from '../models/Property.js';
+import { isValidGstin } from '../utils/gst.js';
 import { nonEmpty, pagination } from './common.js';
 
 const text = (max) => z.string().trim().min(1).max(max);
@@ -39,6 +40,35 @@ const settings = z
   .partial()
   .strict();
 
+const blank = (schema) => z.union([z.literal(''), schema]);
+const gstin = blank(z.string().trim().toUpperCase().refine(isValidGstin, 'Not a valid GSTIN. Check every character, the last one is a check digit'));
+
+const billing = z
+  .object({
+    legalName: z.string().trim().max(150),
+    gstin,
+    pan: blank(z.string().trim().toUpperCase().regex(/^[A-Z]{5}\d{4}[A-Z]$/, 'Not a valid PAN')),
+    gstTreatment: z.enum(['exempt', 'taxable']),
+    gstRatePercent: z.number().min(0).max(28),
+    sacCode: blank(z.string().trim().regex(/^\d{4,8}$/, 'SAC is 4 to 8 digits')),
+    bank: z
+      .object({
+        accountName: z.string().trim().max(100),
+        accountNumber: blank(z.string().trim().regex(/^\d{6,24}$/, 'Account number is digits only')),
+        ifsc: blank(z.string().trim().toUpperCase().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, 'Not a valid IFSC')),
+        bankName: z.string().trim().max(100),
+        upiId: blank(z.string().trim().regex(/^[\w.-]{2,}@[A-Za-z]{2,}$/, 'Not a valid UPI id')),
+      })
+      .partial()
+      .strict(),
+    terms: z.string().trim().max(600),
+    signatory: z.string().trim().max(100),
+  })
+  .partial()
+  .strict(); // the invoice falls back to a Bill of Supply unless a valid GSTIN and a rate above 0 are both set
+
+const listing = z.object({ enabled: z.boolean(), about: z.string().trim().max(800) }).partial().strict();
+
 const facilities = z
   .array(z.string().trim().toLowerCase().min(1).max(30))
   .max(30)
@@ -58,7 +88,7 @@ export const createPropertySchema = z
   .strict();
 
 export const updatePropertySchema = z
-  .object({ ...fields, address: address.partial(), contact: contact.partial() })
+  .object({ ...fields, address: address.partial(), contact: contact.partial(), billing, listing })
   .partial()
   .strict()
   .refine(...nonEmpty);

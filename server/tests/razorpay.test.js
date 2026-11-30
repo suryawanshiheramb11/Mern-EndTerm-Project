@@ -56,6 +56,9 @@ describe('razorpay online payment', () => {
     expect(first.status).toBe(200);
     expect(first.body.data.payment).toMatchObject({ amountPaise: RENT, method: 'razorpay', reference: 'pay_TEST123456' });
     expect(first.body.data.replayed).toBe(false);
+    // StayOS's commission on a gateway payment is recorded on the payment (3% of the amount).
+    expect(first.body.data.payment.platformFeePaise).toBe(Math.round((RENT * env.COMMISSION_PERCENT) / 100));
+    expect(env.COMMISSION_PERCENT).toBe(3);
 
     const again = await ctx.student.post('/api/me/payments/razorpay/verify').send(body);
     expect(again.body.data.replayed).toBe(true);

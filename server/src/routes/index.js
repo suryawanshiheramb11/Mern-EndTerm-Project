@@ -11,6 +11,7 @@ import expenseRoutes from './expense.routes.js';
 import reportRoutes from './report.routes.js';
 import adminRoutes from './admin.routes.js';
 import meRoutes from './me.routes.js';
+import enquiryRoutes, { publicRouter } from './enquiry.routes.js';
 import leaveRoutes from './leave.routes.js';
 import billingRoutes from './billing.routes.js';
 import webhookRoutes from './webhook.routes.js';
@@ -31,6 +32,8 @@ router.use('/admin', adminRoutes);
 router.use('/me', meRoutes);
 router.use('/billing', billingRoutes);
 router.use('/leaves', leaveRoutes);
+router.use('/enquiries', enquiryRoutes);
+router.use('/public', publicRouter);
 router.use('/webhooks', webhookRoutes);
 
 export default router;

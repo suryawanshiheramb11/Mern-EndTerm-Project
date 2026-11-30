@@ -13,8 +13,8 @@ const transport = env.SMTP_URL ? nodemailer.createTransport(env.SMTP_URL) : node
 // Recent messages, for inspection in dev and tests (never grows beyond 100).
 export const outbox = [];
 
-export const sendEmail = async ({ to, subject, text }) => {
-  const info = await transport.sendMail({ from: env.EMAIL_FROM, to, subject, text });
+export const sendEmail = async ({ to, subject, text, replyTo }) => {
+  const info = await transport.sendMail({ from: env.EMAIL_FROM, to, subject, text, ...(replyTo && { replyTo }) });
   if (!env.SMTP_URL) {
     logger.info(`[dev] email ${info.message}`);
     outbox.push({ to, subject, text, at: new Date() });

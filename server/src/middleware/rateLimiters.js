@@ -59,3 +59,11 @@ export const forgotPasswordLimiter = limiter({
   limit: unlessTest(5),
   message: 'Too many requests, please try again later.',
 });
+
+// Public enquiry form: a few submissions per visitor per hour keeps spam out without bothering real people.
+export const enquiryLimiter = limiter({
+  name: 'enquiry',
+  limit: unlessTest(8),
+  windowMs: 60 * 60 * 1000,
+  message: 'Too many enquiries from this connection. Please try again later.',
+});

@@ -55,6 +55,8 @@ const PUBLIC = new Set([
   'POST /api/webhooks/razorpay',
   // Emailed leave-approval link: the single-use unguessable token in the URL is the credential.
   'GET /api/leaves/approval/:token', 'POST /api/leaves/approval/:token',
+  // Public enquiry page and contact form: they expose only what an owner chose to publish, and are rate-limited.
+  'GET /api/public/properties/:propertyId', 'POST /api/public/properties/:propertyId/enquiries', 'POST /api/public/contact',
 ]);
 
 describe('route inventory', () => {

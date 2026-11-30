@@ -64,7 +64,11 @@ export const env = Object.freeze({
   SUPER_ADMIN_EMAILS: Object.freeze((process.env.SUPER_ADMIN_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)),
   // Owner subscription: a free trial, then a monthly fee per bed paid through Razorpay.
   TRIAL_DAYS: Number(process.env.TRIAL_DAYS ?? 14),
-  PLAN_PRICE_PER_BED_RUPEES: Number(process.env.PLAN_PRICE_PER_BED_RUPEES ?? 29),
+  PLAN_PRICE_PER_BED_RUPEES: Number(process.env.PLAN_PRICE_PER_BED_RUPEES ?? 19),
+  // StayOS commission on rent paid online through the gateway, as a percentage of the amount (kept on each payment).
+  COMMISSION_PERCENT: Number(process.env.COMMISSION_PERCENT ?? 3),
+  // Where messages from the public contact form are emailed.
+  CONTACT_EMAIL: process.env.CONTACT_EMAIL ?? 'suryawanshiheramb11@gmail.com',
   // Google sign-in: the OAuth client id from Google Cloud Console. Without it, Google sign-in is off.
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   // Razorpay webhook secret (Dashboard > Webhooks). Without it the webhook endpoint answers 503.

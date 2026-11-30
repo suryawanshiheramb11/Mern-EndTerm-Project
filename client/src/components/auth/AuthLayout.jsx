@@ -1,3 +1,4 @@
+import Logo from '../Logo.jsx';
 import { Link } from 'react-router-dom';
 import Glyph from '../site/Glyph.jsx';
 import ThemeToggle from '../ThemeToggle.jsx';
@@ -15,7 +16,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
       <div className="flex min-h-screen flex-col px-4 py-5 sm:px-10">
         <header className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-onaccent"><Glyph name="bed" className="h-[18px] w-[18px]" /></span>
+            <Logo size={32} />
             StayOS
           </Link>
           <ThemeToggle />

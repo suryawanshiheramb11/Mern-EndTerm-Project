@@ -99,6 +99,12 @@ const EVENTS = {
       key: `checkin_upcoming:${id(stay)}:${date(stay.checkInDate)}`, title: 'Check-in coming up', body: `${residentName ?? 'A resident'} arrives on ${date(stay.checkInDate)}.`,
     }];
   },
+  async enquiry_new({ enquiry }) {
+    return [{
+      type: 'enquiry_new', property: enquiry.property, to: await staffWith(enquiry.property, 'residents.edit'), route: (role) => `${HOME[role]}/enquiries`,
+      key: `enquiry_new:${id(enquiry)}`, title: 'New enquiry', body: `${enquiry.name} (${enquiry.phone}) asked about a bed${enquiry.interest !== 'any' ? `: ${enquiry.interest} sharing` : ''}. Call them soon.`,
+    }];
+  },
   async leave_requested({ leave, residentName }) {
     return [{
       type: 'leave_requested', property: leave.property, to: await staffWith(leave.property, 'leaves.manage'), route: (role) => `${HOME[role]}/leaves`,

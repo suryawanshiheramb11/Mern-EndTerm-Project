@@ -6,6 +6,7 @@ const LIST_ALL = { limit: 500 };
 export const listProperties = async () => data(await api.get('/properties', { params: { limit: 100 } }));
 export const getProperty = async (id) => data(await api.get(`/properties/${id}`)).property;
 export const getOverview = async (id) => data(await api.get(`/properties/${id}/overview`)).overview;
+export const updateProperty = async (id, body) => data(await api.patch(`/properties/${id}`, body)).property;
 export const createProperty = async (body) => data(await api.post('/properties', body)).property;
 
 export const listRooms = async (propertyId) => data(await api.get(`/properties/${propertyId}/rooms`, { params: LIST_ALL }));

@@ -21,6 +21,7 @@ router.post('/', staff, paymentLimiter, requirePermission(PERMISSIONS.PAYMENTS_R
 router.get('/', readers, validate({ query: listPaymentsQuery }), ctrl.list);
 router.get('/:id', readers, validate({ params: idParams }), ctrl.get);
 router.get('/:id/receipt', readers, validate({ params: idParams }), ctrl.receipt);
+router.get('/:id/receipt/pdf', readers, validate({ params: idParams }), ctrl.receiptPdf);
 router.post('/:id/reverse', owner, validate({ params: idParams, body: reversePaymentSchema }), ctrl.reverse);
 router.post('/:id/verify', owner, validate({ params: idParams }), ctrl.verify);
 

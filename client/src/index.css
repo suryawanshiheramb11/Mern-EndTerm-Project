@@ -149,11 +149,13 @@
   :root { --slate-300: 99 99 102; --slate-200: 142 142 147; }
 }
 
-/* Print only the receipt: hide the app chrome and any modal backdrop around it. */
+/* Print only the invoice, as a clean A4 page: no app chrome, modal frame or colours that waste ink. */
+@page { size: A4; margin: 12mm; }
 @media print {
   body * { visibility: hidden; }
   #receipt-print, #receipt-print * { visibility: visible; }
-  #receipt-print { position: absolute; left: 0; top: 0; width: 100%; }
+  #receipt-print { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; color: #111 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #receipt-print table, #receipt-print tr { break-inside: avoid; }
 }
 
 /* Floating nav: blur is only for the functional layer; solid when the person asks for less transparency. */

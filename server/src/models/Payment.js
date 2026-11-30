@@ -39,6 +39,8 @@ const paymentSchema = new mongoose.Schema(
     status: { type: String, enum: PAYMENT_STATUSES, default: 'recorded' },
     // Stored namespaced as `<propertyId>:<client key>` so keys never collide across tenants.
     idempotencyKey: { type: String, immutable: true },
+    // StayOS's commission on a gateway payment (paise). 0 for cash, UPI and bank entries recorded by staff.
+    platformFeePaise: { ...signedPaiseField(), default: 0, immutable: true },
     reversalOf: ref('Payment', { immutable: true }),
     notes: { type: String, trim: true, maxlength: 300, immutable: true },
     verifiedBy: ref('User'),

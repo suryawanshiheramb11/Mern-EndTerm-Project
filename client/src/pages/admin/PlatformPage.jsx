@@ -5,7 +5,7 @@ import ErrorBanner from '../../components/ErrorBanner.jsx';
 import { SkeletonKpis, SkeletonTable } from '../../components/Skeleton.jsx';
 import useDebounced from '../../hooks/useDebounced.js';
 import { formatPaise } from '../../lib/format.js';
-import { extendOwner, getPlatformOverview, listPlatformOwners, setOwnerStatus } from '../../services/platform.js';
+import { extendOwner, getPlatformOverview, listContactMessages, listPlatformOwners, markMessageHandled, setOwnerStatus } from '../../services/platform.js';
 
 const PLAN = {
   trialing: 'bg-blue-50 text-blue-700',
@@ -29,6 +29,8 @@ export default function PlatformPage() {
   const overview = useQuery({ queryKey: ['platform', 'overview'], queryFn: getPlatformOverview });
   const owners = useQuery({ queryKey: ['platform', 'owners', search], queryFn: () => listPlatformOwners(search) });
   const refresh = () => qc.invalidateQueries({ queryKey: ['platform'] });
+  const inbox = useQuery({ queryKey: ['platform', 'messages'], queryFn: listContactMessages });
+  const handle = useMutation({ mutationFn: ({ id, handled }) => markMessageHandled(id, handled), onSuccess: refresh });
   const extend = useMutation({ mutationFn: ({ id, days }) => extendOwner(id, days), onSuccess: refresh });
   const status = useMutation({ mutationFn: ({ id, next }) => setOwnerStatus(id, next), onSuccess: refresh });
 
@@ -97,6 +99,28 @@ export default function PlatformPage() {
               </tbody>
             </table>
           </div>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold tracking-tight text-slate-800">Contact messages {inbox.data && <span className="text-sm font-normal text-slate-500">({inbox.data.filter((m) => !m.handled).length} open)</span>}</h2>
+        {inbox.isLoading ? <SkeletonTable cols={3} rows={3} /> : (inbox.data ?? []).length === 0 ? (
+          <p className="text-sm text-slate-500">No messages yet.</p>
+        ) : (
+          <ul className="space-y-2">
+            {inbox.data.map((m) => (
+              <li key={m.id} className={`rounded-lg border bg-white p-4 ${m.handled ? 'border-slate-200 opacity-70' : 'border-slate-300'}`}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-slate-800">{m.name} <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium capitalize text-slate-600">{m.topic}</span></p>
+                    <p className="text-sm text-slate-600"><a className="hover:underline" href={`mailto:${m.email}`}>{m.email}</a>{m.phone && <> · <a className="tnum hover:underline" href={`tel:${m.phone}`}>{m.phone}</a></>} · {date(m.createdAt)}</p>
+                  </div>
+                  <button type="button" onClick={() => handle.mutate({ id: m.id, handled: !m.handled })} className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium hover:bg-slate-50">{m.handled ? 'Reopen' : 'Mark handled'}</button>
+                </div>
+                <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{m.message}</p>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </div>

@@ -22,6 +22,29 @@ const propertySchema = new mongoose.Schema(
       phone: { type: String, trim: true },
       email: { type: String, lowercase: true, trim: true },
     },
+    // Invoice details. GST is the owner's choice per property: leave the GSTIN empty for plain receipts.
+    billing: {
+      legalName: { type: String, trim: true, maxlength: 150 },
+      gstin: { type: String, uppercase: true, trim: true },
+      pan: { type: String, uppercase: true, trim: true },
+      gstTreatment: { type: String, enum: ['exempt', 'taxable'], default: 'exempt' },
+      gstRatePercent: { type: Number, min: 0, max: 28, default: 0 },
+      sacCode: { type: String, trim: true, default: '996311' },
+      bank: {
+        accountName: { type: String, trim: true, maxlength: 100 },
+        accountNumber: { type: String, trim: true, maxlength: 30 },
+        ifsc: { type: String, uppercase: true, trim: true, maxlength: 11 },
+        bankName: { type: String, trim: true, maxlength: 100 },
+        upiId: { type: String, trim: true, maxlength: 100 },
+      },
+      terms: { type: String, trim: true, maxlength: 600 },
+      signatory: { type: String, trim: true, maxlength: 100 },
+    },
+    // The public enquiry page (/enquire/<id>). Off until the owner turns it on.
+    listing: {
+      enabled: { type: Boolean, default: false },
+      about: { type: String, trim: true, maxlength: 800 },
+    },
     facilities: { type: [String], default: [] },
     settings: {
       currency: { type: String, default: 'INR' },

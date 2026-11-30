@@ -10,6 +10,10 @@ const BillingPage = lazy(() => import('./pages/billing/BillingPage.jsx'));
 const LeavesPage = lazy(() => import('./pages/leaves/LeavesPage.jsx'));
 const StudentLeaves = lazy(() => import('./pages/student/StudentLeaves.jsx'));
 const ApproveLeave = lazy(() => import('./pages/auth/ApproveLeave.jsx'));
+const Terms = lazy(() => import('./pages/site/Terms.jsx'));
+const Contact = lazy(() => import('./pages/site/Contact.jsx'));
+const PublicEnquiry = lazy(() => import('./pages/site/PublicEnquiry.jsx'));
+const EnquiriesPage = lazy(() => import('./pages/enquiries/EnquiriesPage.jsx'));
 const AccountPage = lazy(() => import('./pages/AccountPage.jsx'));
 const ChangePassword = lazy(() => import('./pages/auth/ChangePassword.jsx'));
 import UrlMask from './components/UrlMask.jsx';
@@ -54,6 +58,9 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/contact" element={<Contact />} />
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/enquire/:propertyId" element={<PublicEnquiry />} />
       <Route path="/approve-leave" element={<ApproveLeave />} />
       <Route path="/forbidden" element={<Forbidden />} />
       <Route element={<ProtectedRoute />}>
@@ -72,6 +79,7 @@ export default function App() {
             <Route path={`${ROLE_HOME[role]}/properties/:propertyId`} element={<PropertyDetailPage />} />
             {role !== 'maintenance' && <Route path={`${ROLE_HOME[role]}/residents`} element={guard([P.RESIDENTS_VIEW], <ResidentsPage />)} />}
             {role !== 'maintenance' && <Route path={`${ROLE_HOME[role]}/residents/:residentId`} element={guard([P.RESIDENTS_VIEW], <ResidentDetailPage />)} />}
+            {(role === 'owner' || role === 'superadmin' || role === 'warden') && <Route path={`${ROLE_HOME[role]}/enquiries`} element={<EnquiriesPage />} />}
             {role !== 'maintenance' && <Route path={`${ROLE_HOME[role]}/leaves`} element={<LeavesPage />} />}
             <Route path={`${ROLE_HOME[role]}/complaints`} element={<ComplaintsPage />} />
             <Route path={`${ROLE_HOME[role]}/profile`} element={<AccountPage />} />

@@ -66,7 +66,8 @@ export default function Register() {
         <TextField label="Password" type="password" autoComplete="new-password" required minLength={8} value={form.password} onChange={set('password')} error={fieldErrors.password} hint="At least 8 characters, with a letter and a number." />
         <PrimaryButton busy={busy}>Create account</PrimaryButton>
       </form>
-      <p className="mt-4 text-center text-xs text-slate-500">Wardens, maintenance staff and students do not register here. Your owner gives them a login.</p>
+      <p className="mt-4 text-center text-xs text-slate-500">By creating an account you agree to the <Link to="/terms" className="font-semibold text-accent-ink hover:underline">Terms and Conditions</Link>, including the commission on online payments.</p>
+      <p className="mt-2 text-center text-xs text-slate-500">Wardens, maintenance staff and students do not register here. Your owner gives them a login.</p>
     </AuthLayout>
   );
 }

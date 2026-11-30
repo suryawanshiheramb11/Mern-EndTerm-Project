@@ -18,6 +18,9 @@ const residentSchema = new mongoose.Schema(
     dateOfBirth: { type: Date },
     gender: { type: String, enum: GENDERS },
     permanentAddress: { type: String, trim: true, maxlength: 300 },
+    // Optional: a company or institution that wants the invoice in its name (with its GSTIN).
+    billingName: { type: String, trim: true, maxlength: 150 },
+    gstin: { type: String, uppercase: true, trim: true },
     // College or workplace.
     institution: { type: String, trim: true, maxlength: 150 },
     // Parent or guardian. Visible to owner and wardens only (never maintenance).

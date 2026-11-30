@@ -27,7 +27,7 @@ const FAQ = [
   [`What do I get for ${formatINR(PER_BED)} a bed?`, 'The complete software, with every feature listed above. There are no tiers and no features held back.'],
   ['Which beds are counted?', 'Every bed in your active properties that is in use. Retire a bed and it stops being billed. You always pay for the beds you actually have.'],
   ['Do students or staff cost extra?', 'No. Wardens, maintenance staff and students use StayOS at no extra charge.'],
-  ['Are there fees on online rent payments?', 'Online payments go through Razorpay, which charges its own fee on each payment under its published rates. StayOS does not add to it.'],
+  ['Are there fees on online rent payments?', `Yes. StayOS charges a ${PRICING.onlineCommissionPercent}% commission on each rent payment made online through the payment gateway. Cash, UPI or bank payments that you record yourself carry no commission. See the Terms for the details.`],
   ['Can I pay for several months at once?', 'Yes: 1, 3, 6 or 12 months at a time through Razorpay. The time is added on top of what you have left.'],
 ];
 
@@ -37,7 +37,7 @@ export default function Pricing() {
       <SiteHeader />
       <main>
         <section className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-16 pb-10 pt-14 text-center sm:pt-20">
-          <Reveal as="h1" className="mx-auto max-w-3xl text-[2.4rem] font-semibold leading-[1.08] tracking-tight text-slate-900 sm:text-6xl">One simple price: ₹29 a bed.</Reveal>
+          <Reveal as="h1" className="mx-auto max-w-3xl text-[2.4rem] font-semibold leading-[1.08] tracking-tight text-slate-900 sm:text-6xl">One simple price: ₹19 a bed.</Reveal>
           <Reveal as="p" delay={80} className="mx-auto mt-5 max-w-2xl text-lg text-slate-600 sm:text-xl">Try it free for {PRICING.trialDays} days. No tiers, no per-user fees. Pay only for the beds you run.</Reveal>
         </section>
 
@@ -73,7 +73,7 @@ export default function Pricing() {
                 ['Free trial', `${PRICING.trialDays} days with the complete software.`],
                 ['Pay per bed', `${formatINR(PER_BED)} per bed per month, for the complete software.`],
                 ['Your team and students', 'Wardens, maintenance staff and students are not charged.'],
-                ['Online payments', 'Razorpay charges its own fee on each online payment. StayOS adds nothing.'],
+                ['Online payments', `${PRICING.onlineCommissionPercent}% commission on rent paid online through the gateway. Payments you record yourself have none.`],
               ].map(([t, d]) => (
                 <li key={t} className="flex items-start gap-3">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent text-onaccent"><Glyph name="check" className="h-3.5 w-3.5" /></span>

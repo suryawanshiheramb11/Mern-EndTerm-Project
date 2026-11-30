@@ -5,7 +5,7 @@ const FOCUSABLE = 'input:not([disabled]), select:not([disabled]), textarea:not([
 
 // A sheet: centred card on wide screens, bottom sheet on phones. One short task, always a way out
 // (close button, Escape, or tapping outside). Focus moves in on open and returns to the opener on close.
-export default function Modal({ title, onClose, children }) {
+export default function Modal({ title, onClose, children, wide = false }) {
   const panel = useRef(null);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export default function Modal({ title, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[92vh] w-full max-w-md animate-sheet-in overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-6 shadow-sheet sm:rounded-2xl"
+        className={`max-h-[92vh] w-full ${wide ? 'max-w-4xl' : 'max-w-md'} animate-sheet-in overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-6 shadow-sheet sm:rounded-2xl`}
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <h2 className="text-xl font-semibold tracking-tight text-slate-800">{title}</h2>

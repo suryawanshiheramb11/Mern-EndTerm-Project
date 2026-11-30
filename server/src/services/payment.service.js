@@ -16,6 +16,7 @@ import { nextSeq } from './counter.service.js';
 import { getResidentBalance } from './balance.service.js';
 import { reconcileOverdue } from './reconcile.service.js';
 import { assertPropertyAccess } from './propertyAccess.service.js';
+import { buildInvoice } from './invoice.service.js';
 import { loadInScope, scopeFilter } from './scope.js';
 import { writeAudit } from './audit.service.js';
 import { notify } from './notification.service.js';
@@ -54,7 +55,8 @@ const receiptNumberFor = async (property, session) => {
   const code = await ensurePropertyCode(property);
   const [year, month] = businessToday().toISOString().slice(0, 7).split('-');
   const seq = await nextSeq(`receipt:${code}-${year}-${month}`, session);
-  return `${code}-${year}${month}-${String(seq).padStart(4, '0')}`;
+  // 16 characters at most (GST invoice serial rule): 7-char code + yymm + '-' + 4-digit sequence.
+  return `${code}${year.slice(2)}${month}-${String(seq).padStart(4, '0')}`;
 };
 
 /* ---------------- planning ---------------- */
@@ -180,6 +182,7 @@ const attemptRecord = async (input, { property, today, graceDays, key }) => {
             notes,
             receivedBy,
             receiptNumber,
+            platformFeePaise: input.platformFeePaise ?? 0,
             idempotencyKey: key,
           },
         ],
@@ -417,7 +420,7 @@ export const getPayment = async (user, id) => {
   return populatePayment(Payment.findById(payment._id)).lean();
 };
 
-/** JSON receipt (a PDF renderer can consume the same payload later). */
+/** JSON receipt: the original compact fields, plus the full GST-aware invoice under `invoice`. */
 export const getReceipt = async (user, id) => {
   const payment = await getPayment(user, id);
   const [property, reversalEntry] = await Promise.all([
@@ -425,6 +428,7 @@ export const getReceipt = async (user, id) => {
     payment.status === 'reversed' ? Payment.findOne({ property: payment.property, reversalOf: payment._id }, { receiptNumber: 1 }).lean() : null,
   ]);
   return {
+    invoice: await buildInvoice(user, id),
     receiptNumber: payment.receiptNumber,
     status: payment.status,
     verified: payment.status === 'verified',

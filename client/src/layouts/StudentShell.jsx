@@ -1,3 +1,4 @@
+import Logo from '../components/Logo.jsx';
 import { NavLink, Outlet } from 'react-router-dom';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import Icon from '../components/Icon.jsx';
@@ -21,7 +22,7 @@ export default function StudentShell() {
       <header className="glass sticky top-0 z-30 border-b border-slate-200">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4">
           <div className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-accent text-onaccent"><Icon name="home" size={18} /></span>
+            <Logo size={32} />
             <span className="text-[17px] font-semibold tracking-tight text-slate-800">StayOS</span>
           </div>
           <nav aria-label="Main" className="hidden gap-1 md:flex">

@@ -6,6 +6,8 @@ import { useQuery } from '@tanstack/react-query';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
 import BedsTab from '../../components/properties/BedsTab.jsx';
 import RoomsTab from '../../components/properties/RoomsTab.jsx';
+import ListingTab from '../../components/properties/ListingTab.jsx';
+import BillingTab from '../../components/properties/BillingTab.jsx';
 import StaffTab from '../../components/staff/StaffTab.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { formatINR } from '../../lib/format.js';
@@ -63,7 +65,7 @@ export default function PropertyDetailPage() {
       )}
 
       <div className="border-b border-slate-200">
-        {[...TABS, ...(isOwnerLike(user) ? [{ id: 'staff', label: 'Staff' }] : [])].map((t) => (
+        {[...TABS, ...(isOwnerLike(user) ? [{ id: 'staff', label: 'Staff' }, { id: 'enquiry', label: 'Enquiry page' }, { id: 'billing', label: 'Billing & GST' }] : [])].map((t) => (
           <button
             key={t.id}
             type="button"
@@ -77,6 +79,8 @@ export default function PropertyDetailPage() {
 
       {tab === 'rooms' && <RoomsTab propertyId={propertyId} />}
       {tab === 'beds' && <BedsTab propertyId={propertyId} />}
+      {tab === 'enquiry' && isOwnerLike(user) && <ListingTab propertyId={propertyId} />}
+      {tab === 'billing' && isOwnerLike(user) && <BillingTab propertyId={propertyId} />}
       {tab === 'staff' && isOwnerLike(user) && <StaffTab propertyId={propertyId} />}
     </div>
   );

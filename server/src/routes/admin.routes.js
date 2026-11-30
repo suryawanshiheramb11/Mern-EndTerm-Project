@@ -13,6 +13,7 @@ import { User } from '../models/User.js';
 import { Property } from '../models/Property.js';
 import { Resident } from '../models/Resident.js';
 import { Subscription } from '../models/Subscription.js';
+import { listContactMessages, markHandled } from '../services/contact.service.js';
 import { addPaidDays, getPlan } from '../services/billing.service.js';
 
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -84,6 +85,17 @@ router.get('/platform/owners', superOnly, asyncHandler(async (req, res) => {
     };
   }));
   ApiResponse.send(res, { items });
+}));
+
+router.get('/platform/messages', superOnly, asyncHandler(async (_req, res) => {
+  const items = (await listContactMessages()).map((m) => ({ id: String(m._id), name: m.name, email: m.email, phone: m.phone ?? null, topic: m.topic, message: m.message, handled: m.handled, createdAt: m.createdAt }));
+  ApiResponse.send(res, { items });
+}));
+
+router.patch('/platform/messages/:id', superOnly, validate({ params: ownerId, body: z.object({ handled: z.boolean() }).strict() }), asyncHandler(async (req, res) => {
+  const m = await markHandled(req.params.id, req.body.handled);
+  if (!m) throw ApiError.notFound('Message not found');
+  ApiResponse.send(res, { id: String(m._id), handled: m.handled });
 }));
 
 router.patch('/platform/owners/:id', superOnly, validate({ params: ownerId, body: z.object({ status: z.enum(['active', 'suspended']) }).strict() }), asyncHandler(async (req, res) => {

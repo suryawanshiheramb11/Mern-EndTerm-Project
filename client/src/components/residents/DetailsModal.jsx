@@ -28,6 +28,7 @@ export default function DetailsModal({ resident, onSave, onClose, self = false }
   const [p, setP] = useState({
     dateOfBirth: resident.dateOfBirth ? String(resident.dateOfBirth).slice(0, 10) : '',
     gender: resident.gender ?? '', institution: resident.institution ?? '', permanentAddress: resident.permanentAddress ?? '',
+    ...(!self && { billingName: resident.billingName ?? '', gstin: resident.gstin ?? '' }),
   });
   const [g, setG] = useState(pick(resident.guardian, G));
   const [m, setM] = useState(pick(resident.medical, M));
@@ -54,6 +55,14 @@ export default function DetailsModal({ resident, onSave, onClose, self = false }
           <Field label="College or workplace" maxLength={150} value={p.institution} onChange={upd(setP)('institution')} />
           <Area label="Permanent address" maxLength={300} value={p.permanentAddress} onChange={upd(setP)('permanentAddress')} />
         </fieldset>
+        {!self && (
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-semibold text-slate-900">Invoice details (optional)</legend>
+            <p className="text-xs text-slate-500">Fill these in if a company or institution pays and needs the invoice in its name with its GSTIN.</p>
+            <Field label="Name on the invoice" maxLength={150} value={p.billingName} onChange={upd(setP)('billingName')} />
+            <Field label="Customer GSTIN" maxLength={15} value={p.gstin} onChange={(e) => setP((prev) => ({ ...prev, gstin: e.target.value.toUpperCase() }))} />
+          </fieldset>
+        )}
         {self && (
           <fieldset className="space-y-3">
             <legend className="text-sm font-semibold text-slate-900">Emergency contact</legend>

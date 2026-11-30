@@ -15,6 +15,9 @@ export const reversePayment = async (id, body) => data(await api.post(`/payments
 export const verifyPayment = async (id) => data(await api.post(`/payments/${id}/verify`));
 export const getReceipt = async (id) => data(await api.get(`/payments/${id}/receipt`)).receipt;
 
+// The server-built PDF as a blob, for downloading or opening in a new tab.
+export const getReceiptPdf = async (id) => (await api.get(`/payments/${id}/receipt/pdf`, { responseType: 'blob' })).data;
+
 export const getBalance = async (residentId) => data(await api.get(`/residents/${residentId}/balance`)).balance;
 
 // Everything that depends on money must refresh together after a write.

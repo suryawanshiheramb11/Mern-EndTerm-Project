@@ -1,3 +1,5 @@
+import { buildInvoice } from '../services/invoice.service.js';
+import { renderInvoicePdf } from '../services/invoicePdf.service.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { ApiResponse } from '../utils/ApiResponse.js';
 import { serializePayment } from '../utils/serializers.js';
@@ -47,6 +49,14 @@ export const reverse = asyncHandler(async (req, res) => {
 export const verify = asyncHandler(async (req, res) => {
   const payment = await paymentService.verifyPayment(req.user, req.params.id);
   ApiResponse.send(res, { payment: serializePayment(payment) }, 'Payment verified');
+});
+
+export const receiptPdf = asyncHandler(async (req, res) => {
+  const invoice = await buildInvoice(req.user, req.params.id);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `inline; filename="${invoice.document.number}.pdf"`);
+  res.setHeader('Cache-Control', 'private, no-store');
+  renderInvoicePdf(invoice).pipe(res);
 });
 
 export const receipt = asyncHandler(async (req, res) => {

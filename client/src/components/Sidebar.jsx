@@ -1,3 +1,4 @@
+import Logo from './Logo.jsx';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ROLE_HOME } from '../lib/roles.js';
@@ -28,7 +29,7 @@ export function NavList({ links, onNavigate }) {
 export function Wordmark() {
   return (
     <div className="flex items-center gap-3 px-3 pb-5 pt-6">
-      <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-accent text-onaccent"><Icon name="home" size={20} /></span>
+      <Logo size={36} />
       <span className="text-lg font-semibold tracking-tight text-slate-800">StayOS</span>
     </div>
   );

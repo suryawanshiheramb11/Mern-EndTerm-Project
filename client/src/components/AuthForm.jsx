@@ -1,3 +1,4 @@
+import Logo from './Logo.jsx';
 import Icon from './Icon.jsx';
 
 export function Field({ label, error, ...props }) {
@@ -18,7 +19,7 @@ export default function AuthForm({ title, subtitle, error, submitting, submitLab
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10">
       <div className="mb-6 flex flex-col items-center gap-3">
-        <span className="grid h-12 w-12 place-items-center rounded-[14px] bg-accent text-onaccent shadow-card"><Icon name="home" size={26} /></span>
+        <Logo size={48} />
         <span className="text-sm font-semibold tracking-tight text-slate-500">StayOS</span>
       </div>
       <form onSubmit={onSubmit} className="card w-full max-w-sm space-y-4 p-7">
