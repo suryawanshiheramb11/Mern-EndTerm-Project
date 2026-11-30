@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -57,7 +58,7 @@ export default function ResidentDetailPage() {
   const refunds = useQuery({ queryKey: ['refunds', { residentId }], queryFn: () => listRefunds({ residentId }), enabled: showRent });
   const refundByStay = new Map((refunds.data?.items ?? []).map((x) => [String(x.stay?.id ?? x.stay), x]));
 
-  if (resident.isLoading) return <p className="text-slate-500">Loading…</p>;
+  if (resident.isLoading) return <SkeletonList />;
   if (resident.error) return <ErrorBanner error={resident.error} />;
 
   const r = resident.data;
@@ -97,7 +98,7 @@ export default function ResidentDetailPage() {
         <section className="rounded-lg border border-slate-200 bg-white p-4">
           <h2 className="mb-2 font-semibold text-slate-800">Current stay</h2>
           <ErrorBanner error={stays.error} />
-          {stays.isLoading && <p className="text-sm text-slate-500">Loading…</p>}
+          {stays.isLoading && <SkeletonList rows={2} />}
           {checkInInvite?.inviteError && <p className="mb-2 text-sm text-red-600">Invite failed: {checkInInvite.inviteError}</p>}
           {active ? (
             <>

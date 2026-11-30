@@ -1,3 +1,4 @@
+import { SkeletonScreen } from './Skeleton.jsx';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -6,7 +7,7 @@ export default function ProtectedRoute({ roles }) {
   const location = useLocation();
 
   if (loading) {
-    return <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-500">Loading…</div>;
+    return <SkeletonScreen />;
   }
   if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
   // A temporary password must be replaced before anything else is reachable (the server enforces this too).

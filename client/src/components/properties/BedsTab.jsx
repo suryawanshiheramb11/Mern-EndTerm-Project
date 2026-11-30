@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -40,7 +41,7 @@ export default function BedsTab({ propertyId }) {
   const takenResidentIds = new Set(activeStays.map((s) => s.resident.id));
   const residentsPath = `${ROLE_HOME[user.role]}/residents`;
 
-  if (rooms.isLoading || beds.isLoading) return <p className="text-slate-500">Loading beds…</p>;
+  if (rooms.isLoading || beds.isLoading) return <SkeletonList />;
   const error = rooms.error ?? beds.error;
   if (error) return <ErrorBanner error={error} />;
 

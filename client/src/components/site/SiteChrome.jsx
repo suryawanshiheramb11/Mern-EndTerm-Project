@@ -15,7 +15,7 @@ export function SiteHeader({ home = false }) {
   }, []);
   return (
     <header className={`glass sticky top-0 z-40 border-b bg-slate-50/80 backdrop-blur-xl transition-shadow ${scrolled ? 'border-slate-200 shadow-card' : 'border-transparent'}`}>
-        <nav aria-label="Main" className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <nav aria-label="Main" className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10 2xl:px-16">
           <Link to="/" onClick={() => window.scrollTo({ top: 0 })} className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900">
             <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-onaccent"><Glyph name="bed" className="h-4 w-4" /></span>
             StayOS
@@ -43,7 +43,7 @@ export function SiteFooter({ home = false }) {
   const base = home ? '' : '/';
   return (
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 text-sm text-slate-600 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+        <div className="mx-auto grid max-w-[1600px] gap-8 px-4 sm:px-6 lg:px-10 2xl:px-16 py-12 text-sm text-slate-600 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <p className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900"><span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-onaccent"><Glyph name="bed" className="h-4 w-4" /></span>StayOS</p>
             <p className="mt-3 max-w-xs">Hostel and PG management for owners, wardens, maintenance staff and students.</p>

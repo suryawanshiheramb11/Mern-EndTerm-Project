@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
@@ -97,7 +98,7 @@ export default function ReportsPage() {
         ))}
       </div>
       <ErrorBanner error={active.error ?? exportError} />
-      {active.isLoading && <p className="text-slate-500">Loading…</p>}
+      {active.isLoading && <SkeletonList />}
 
       {tab === 'occupancy' && occupancy.data && (
         <>

@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import ComplaintDrawer from '../../components/complaints/ComplaintDrawer.jsx';
@@ -42,7 +43,7 @@ export default function ComplaintsPage() {
         </label>
       </div>
       <ErrorBanner error={complaints.error} />
-      {complaints.isLoading ? <p className="text-slate-500">Loading…</p> : <ComplaintsTable items={complaints.data?.items ?? []} onOpen={setOpenId} />}
+      {complaints.isLoading ? <SkeletonList /> : <ComplaintsTable items={complaints.data?.items ?? []} onOpen={setOpenId} />}
       {openId && <ComplaintDrawer complaintId={openId} onClose={() => setOpenId(null)} />}
     </div>
   );

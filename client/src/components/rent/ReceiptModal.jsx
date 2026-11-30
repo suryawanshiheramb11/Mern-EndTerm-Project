@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useQuery } from '@tanstack/react-query';
 import Modal from '../Modal.jsx';
 import ErrorBanner from '../ErrorBanner.jsx';
@@ -13,7 +14,7 @@ export default function ReceiptModal({ paymentId, onClose }) {
   return (
     <Modal title="Receipt" onClose={onClose}>
       <ErrorBanner error={error} />
-      {isLoading && <p className="text-sm text-slate-500">Loading…</p>}
+      {isLoading && <SkeletonList rows={2} />}
       {r && (
         <>
           <div id="receipt-print" className="space-y-3 text-sm text-slate-800">

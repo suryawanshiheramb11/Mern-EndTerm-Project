@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import Icon from '../../components/Icon.jsx';
@@ -20,7 +21,7 @@ function Row({ label, children }) {
 export default function StudentDashboard() {
   const { user } = useAuth();
   const { data: s, error, isLoading } = useQuery({ queryKey: ['me', 'summary'], queryFn: getSummary });
-  if (isLoading) return <p className="text-slate-500">Loading…</p>;
+  if (isLoading) return <SkeletonList />;
   if (error) return <ErrorBanner error={error} />;
 
   const first = (user.name ?? '').split(' ')[0];

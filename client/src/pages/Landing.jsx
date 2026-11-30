@@ -54,7 +54,7 @@ function DashboardMock() {
             </div>
           ))}
         </div>
-        <div className="grid gap-3 sm:grid-cols-5">
+        <div className="grid gap-3 md:grid-cols-5">
           <div className="rounded-xl bg-slate-50 p-3 sm:col-span-3">
             <p className="text-xs font-semibold text-slate-700">Collections, last 6 months</p>
             <div className="mt-3 flex h-28 items-end gap-2">
@@ -230,16 +230,16 @@ const FAQ = [
   ['Does it send WhatsApp reminders?', 'Not yet. Reminders are in-app today and by email when email is configured. WhatsApp and SMS are planned.'],
 ];
 
-const button = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold';
-const h2 = 'text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl';
+const button = 'inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold sm:w-auto';
+const h2 = 'text-[1.75rem] font-semibold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl 2xl:text-6xl';
 
 function Showcase({ eyebrow, title, body, points, children, flip }) {
   return (
-    <Reveal className="grid items-center gap-10 py-12 lg:grid-cols-2 lg:gap-16 lg:py-16">
+    <Reveal className="grid items-center gap-10 py-8 sm:py-12 lg:grid-cols-2 lg:gap-16 lg:py-16 2xl:gap-24">
       <div className={flip ? 'lg:order-2' : ''}>
         <p className="text-sm font-semibold text-accent-ink">{eyebrow}</p>
         <h3 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{title}</h3>
-        <p className="mt-4 text-lg leading-relaxed text-slate-600">{body}</p>
+        <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">{body}</p>
         <ul className="mt-6 space-y-3 text-slate-700">
           {points.map((t) => (
             <li key={t} className="flex items-start gap-3"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent text-onaccent"><Glyph name="check" className="h-3.5 w-3.5" /></span>{t}</li>
@@ -260,14 +260,14 @@ export default function Landing() {
         {/* Hero */}
         <section className="relative overflow-hidden">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px]" style={{ background: 'radial-gradient(55% 60% at 50% 0%, rgb(var(--accent) / 0.14), transparent 70%)' }} aria-hidden="true" />
-          <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-14 text-center sm:px-6 sm:pt-20">
-            <h1 className="mx-auto max-w-4xl text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-slate-900 sm:text-6xl lg:text-7xl">
+          <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-16 pb-16 pt-14 text-center sm:pt-20">
+            <h1 className="mx-auto max-w-6xl text-[2.1rem] font-semibold leading-[1.08] tracking-tight text-slate-900 min-[400px]:text-[2.6rem] sm:text-6xl lg:text-7xl 2xl:text-8xl">
               Run your PG.<br />Not the paperwork.
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 sm:text-xl">
+            <p className="mx-auto mt-6 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-xl 2xl:text-2xl">
               Beds, rent, receipts, check-outs and complaints in one place, for owners, wardens, maintenance staff and the students who live there.
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link to="/register" className={`${button} bg-accent text-onaccent hover:bg-accent-hover`}>Start managing your property <Glyph name="arrow" className="h-4 w-4" /></Link>
               <Link to="/login" className={`${button} border border-slate-300 bg-white text-slate-800 hover:bg-slate-100`}>Log in</Link>
             </div>
@@ -276,16 +276,16 @@ export default function Landing() {
                 <li key={t} className="flex items-center gap-1.5"><Glyph name="check" className="h-4 w-4 text-accent-ink" />{t}</li>
               ))}
             </ul>
-            <div className="mx-auto mt-14 max-w-4xl text-left"><DashboardMock /></div>
+            <div className="mx-auto mt-10 max-w-6xl text-left sm:mt-14"><DashboardMock /></div>
             <p className="mt-3 text-xs text-slate-500">Sample data shown for illustration.</p>
           </div>
         </section>
 
         {/* Property types */}
         <section className="border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-16 py-16">
             <h2 className="text-center text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Built for every kind of stay</h2>
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:gap-5">
               {TYPES.map((t, i) => (
                 <Reveal as="li" delay={i * 70} key={t.name} className="flex items-center gap-4 rounded-2xl bg-slate-50 p-5">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-tint text-accent-ink"><Glyph name={t.icon} /></span>
@@ -298,7 +298,7 @@ export default function Landing() {
 
         {/* Product showcase */}
         <section id="product" className="scroll-mt-16 border-t border-slate-200">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-16 py-12 sm:py-20 lg:py-24">
             <Reveal as="h2" className={`${h2} text-center`}>One place for the whole month</Reveal>
             <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-slate-600">From the first bed assigned to the last deposit returned.</p>
             <Showcase eyebrow="Rooms and beds" title="See every bed at a glance" body="Colour-coded rooms show what is free, taken, reserved or out of service. Check residents in, move them, and the board updates for everyone." points={['Add rooms and beds in bulk', 'Transfers keep a full history', 'No double-booking, ever']}><BedBoard /></Showcase>
@@ -310,7 +310,7 @@ export default function Landing() {
 
         {/* How it works */}
         <section className="border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-16 py-12 sm:py-20 lg:py-24">
             <Reveal as="h2" className={`${h2} text-center`}>Up and running in four steps</Reveal>
             <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {STEPS.map((s, i) => (
@@ -326,9 +326,9 @@ export default function Landing() {
 
         {/* Features */}
         <section id="features" className="scroll-mt-16 border-t border-slate-200">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-16 py-12 sm:py-20 lg:py-24">
             <Reveal as="h2" className={`${h2} text-center`}>Everything a hostel does in a month</Reveal>
-            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-10 grid gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {FEATURES.map((f, i) => (
                 <Reveal as="li" delay={(i % 3) * 80} key={f.title} className="rounded-2xl border border-slate-200 bg-white p-6">
                   <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent-tint text-accent-ink"><Glyph name={f.icon} /></span>
@@ -342,7 +342,7 @@ export default function Landing() {
 
         {/* Roles */}
         <section id="roles" className="scroll-mt-16 border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-16 py-12 sm:py-20 lg:py-24">
             <Reveal as="h2" className={`${h2} text-center`}>Everyone sees exactly what they should</Reveal>
             <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-slate-600">Access is set per person and per property, and enforced on the server.</p>
             <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -361,7 +361,7 @@ export default function Landing() {
 
         {/* Comparison */}
         <section id="compare" className="scroll-mt-16 border-t border-slate-200">
-          <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-16 py-12 sm:py-20 lg:py-24">
             <Reveal as="h2" className={`${h2} text-center`}>Registers and spreadsheets vs StayOS</Reveal>
             <div className="mt-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
               <table className="w-full min-w-[560px] text-left text-sm">
@@ -380,7 +380,7 @@ export default function Landing() {
 
         {/* Roadmap */}
         <section className="border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-16 py-12 sm:py-20 lg:py-24">
             <Reveal as="h2" className={`${h2} text-center`}>What is live and what is next</Reveal>
             <div className="mt-10 grid gap-4 sm:grid-cols-2">
               {ROADMAP.map((r, i) => (
@@ -397,7 +397,7 @@ export default function Landing() {
 
         {/* FAQ */}
         <section id="faq" className="scroll-mt-16 border-t border-slate-200">
-          <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
             <Reveal as="h2" className={`${h2} text-center`}>Questions, answered</Reveal>
             <div className="mt-10 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
               {FAQ.map(([q, a]) => (
@@ -415,10 +415,10 @@ export default function Landing() {
 
         {/* Closing call to action */}
         <section className="px-4 pb-16 sm:px-6 sm:pb-20">
-          <div className="mx-auto max-w-6xl rounded-[2rem] bg-accent px-6 py-16 text-center sm:px-12 sm:py-20">
+          <div className="mx-auto max-w-6xl rounded-[1.5rem] bg-accent px-5 py-12 text-center sm:rounded-[2rem] sm:px-12 sm:py-20">
             <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight text-onaccent sm:text-5xl">Your next rent day can be the easy one.</h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-onaccent/90">Try the complete software free for 14 days, then ₹159 a month. Add a property and bring your first resident in today.</p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link to="/register" className={`${button} bg-white text-accent-ink hover:opacity-90`}>Start your 14-day free trial</Link>
               <Link to="/login" className={`${button} border border-white/60 text-onaccent hover:bg-white/10`}>Log in</Link>
             </div>

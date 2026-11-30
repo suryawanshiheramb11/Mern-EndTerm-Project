@@ -1,3 +1,4 @@
+import { SkeletonScreen } from './components/Skeleton.jsx';
 import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Home from './pages/Home.jsx';
@@ -41,7 +42,7 @@ export default function App() {
   return (
     <>
     <UrlMask />
-    <Suspense fallback={<div className="min-h-screen bg-slate-50" aria-busy="true" />}>
+    <Suspense fallback={<SkeletonScreen />}>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/pricing" element={<Pricing />} />

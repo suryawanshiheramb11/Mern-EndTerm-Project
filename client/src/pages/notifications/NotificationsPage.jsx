@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -35,7 +36,7 @@ export default function NotificationsPage() {
         <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} /> Unread only</label>
       </div>
       <ErrorBanner error={query.error ?? error} />
-      {query.isLoading ? <p className="text-slate-500">Loading…</p> : items.length === 0 ? (
+      {query.isLoading ? <SkeletonList /> : items.length === 0 ? (
         <p className="text-sm text-slate-500">{unreadOnly ? 'Nothing unread.' : 'No notifications yet.'}</p>
       ) : (
         <ul className="divide-y divide-slate-100 overflow-hidden rounded-lg border border-slate-200 bg-white">

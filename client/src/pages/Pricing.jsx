@@ -33,7 +33,7 @@ export default function Pricing() {
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <SiteHeader />
       <main>
-        <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 text-center sm:px-6 sm:pt-20">
+        <section className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10 2xl:px-16 pb-10 pt-14 text-center sm:pt-20">
           <Reveal as="h1" className="mx-auto max-w-3xl text-[2.4rem] font-semibold leading-[1.08] tracking-tight text-slate-900 sm:text-6xl">One price. The complete software.</Reveal>
           <Reveal as="p" delay={80} className="mx-auto mt-5 max-w-2xl text-lg text-slate-600 sm:text-xl">Try it free for {PRICING.trialDays} days. No tiers, no per-bed charges, no per-user fees.</Reveal>
         </section>
@@ -73,7 +73,7 @@ export default function Pricing() {
         </section>
 
         <section className="border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
             <Reveal as="h2" className="text-center text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Pricing questions</Reveal>
             <div className="mt-10 divide-y divide-slate-200 rounded-2xl border border-slate-200">
               {FAQ.map(([q, a]) => (

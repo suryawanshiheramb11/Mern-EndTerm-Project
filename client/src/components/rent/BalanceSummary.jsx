@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useQuery } from '@tanstack/react-query';
 import ErrorBanner from '../ErrorBanner.jsx';
 import { formatPaise } from '../../lib/format.js';
@@ -16,7 +17,7 @@ function Stat({ label, value, tone, hint }) {
 // All figures are computed by the API; this component only displays them.
 export default function BalanceSummary({ residentId }) {
   const { data: b, error, isLoading } = useQuery({ queryKey: ['balance', residentId], queryFn: () => getBalance(residentId) });
-  if (isLoading) return <p className="text-sm text-slate-500">Loading balance…</p>;
+  if (isLoading) return <SkeletonList rows={2} />;
   if (error) return <ErrorBanner error={error} />;
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

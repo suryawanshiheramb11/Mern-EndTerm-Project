@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
@@ -119,13 +120,13 @@ export default function RentPage() {
       {tab === 'charges' && (
         <>
           <ErrorBanner error={charges.error} />
-          {charges.isLoading ? <p className="text-slate-500">Loading…</p> : <ChargesTable items={charges.data?.items ?? []} isOwner={isOwner} onAction={onAction} />}
+          {charges.isLoading ? <SkeletonList /> : <ChargesTable items={charges.data?.items ?? []} isOwner={isOwner} onAction={onAction} />}
         </>
       )}
       {tab === 'payments' && (
         <>
           <ErrorBanner error={payments.error} />
-          {payments.isLoading ? <p className="text-slate-500">Loading…</p> : <PaymentsTable items={payments.data?.items ?? []} isOwner={isOwner} onAction={onAction} />}
+          {payments.isLoading ? <SkeletonList /> : <PaymentsTable items={payments.data?.items ?? []} isOwner={isOwner} onAction={onAction} />}
         </>
       )}
 

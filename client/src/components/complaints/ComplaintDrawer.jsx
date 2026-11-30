@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ErrorBanner from '../ErrorBanner.jsx';
@@ -154,7 +155,7 @@ export default function ComplaintDrawer({ complaintId, onClose, onChanged }) {
           <button type="button" aria-label="Close" onClick={onClose} className="text-slate-400 hover:text-slate-700">✕</button>
         </div>
         <ErrorBanner error={error} />
-        {isLoading && <p className="text-sm text-slate-500">Loading…</p>}
+        {isLoading && <SkeletonList rows={2} />}
         {complaint && (
           <>
             <div className="flex flex-wrap gap-2">

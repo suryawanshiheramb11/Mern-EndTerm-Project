@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -19,7 +20,7 @@ export default function StudentProfile() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const { data, error, isLoading } = useQuery({ queryKey: ['me', 'profile'], queryFn: getProfile });
-  if (isLoading) return <p className="text-slate-500">Loading…</p>;
+  if (isLoading) return <SkeletonList />;
   if (error) return <ErrorBanner error={error} />;
   const { user, resident, property } = data;
   return (

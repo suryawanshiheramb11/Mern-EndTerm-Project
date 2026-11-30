@@ -1,7 +1,8 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ErrorBanner from '../ErrorBanner.jsx';
-import { AnnouncementModal, CreateStaffLoginModal, EditStaffModal, InviteStaffModal, ResetStaffPasswordModal } from './StaffModals.jsx';
+import { AnnouncementModal, CreateStaffLoginModal, EditStaffModal, InviteStaffModal, InviteStudentModal, ResetStaffPasswordModal } from './StaffModals.jsx';
 import { PERMISSION_OPTIONS } from '../../lib/permissions.js';
 import { listStaff, revokeStaff } from '../../services/staff.js';
 
@@ -30,12 +31,13 @@ export default function StaffTab({ propertyId }) {
     <div className="space-y-3">
       <div className="flex flex-wrap justify-end gap-2">
         <button type="button" onClick={() => setModal({ type: 'announce' })} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50">Send announcement</button>
+        <button type="button" onClick={() => setModal({ type: 'student' })} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50">Invite student</button>
         <button type="button" onClick={() => setModal({ type: 'invite' })} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50">Invite by email</button>
         <button type="button" onClick={() => setModal({ type: 'create' })} className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-onaccent hover:bg-accent-hover">Create login</button>
       </div>
       <ErrorBanner error={staff.error ?? error} />
-      {staff.isLoading ? <p className="text-slate-500">Loading…</p> : rows.length === 0 ? (
-        <p className="text-sm text-slate-500">No staff yet. Invite a warden or maintenance person and choose exactly what they can do.</p>
+      {staff.isLoading ? <SkeletonList /> : rows.length === 0 ? (
+        <p className="text-sm text-slate-500">No staff yet. Invite a warden or maintenance person (or a student) and choose exactly what they can do.</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
@@ -60,6 +62,7 @@ export default function StaffTab({ propertyId }) {
       )}
       {modal?.type === 'create' && <CreateStaffLoginModal propertyId={propertyId} onClose={() => setModal(null)} />}
       {modal?.type === 'reset' && <ResetStaffPasswordModal propertyId={propertyId} member={modal.member} onClose={() => setModal(null)} />}
+      {modal?.type === 'student' && <InviteStudentModal propertyId={propertyId} onClose={() => setModal(null)} />}
       {modal?.type === 'invite' && <InviteStaffModal propertyId={propertyId} onClose={() => setModal(null)} />}
       {modal?.type === 'edit' && <EditStaffModal propertyId={propertyId} member={modal.member} onClose={() => setModal(null)} />}
       {modal?.type === 'announce' && <AnnouncementModal propertyId={propertyId} onClose={() => setModal(null)} />}

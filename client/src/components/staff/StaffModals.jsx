@@ -9,6 +9,7 @@ import { DEFAULT_PERMISSIONS, PERMISSION_OPTIONS } from '../../lib/permissions.j
 import InvitePhoneShare from '../InvitePhoneShare.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import CredentialsCard from '../CredentialsCard.jsx';
+import { createResident, inviteResident } from '../../services/residents.js';
 import { createStaffLogin, inviteStaff, resetStaffPassword, sendAnnouncement, updateStaff } from '../../services/staff.js';
 
 const ROLES = [{ value: 'warden', label: 'Warden' }, { value: 'maintenance', label: 'Maintenance' }];
@@ -83,6 +84,59 @@ export function InviteStaffModal({ propertyId, onClose }) {
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" onClick={onClose} className="rounded-md border border-slate-300 px-3 py-2 text-sm">Cancel</button>
           <button type="submit" disabled={busy} className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-onaccent hover:bg-accent-hover disabled:opacity-60">{busy ? 'Sending…' : 'Send invite'}</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+// Students are residents with a login, so this adds the resident record and invites them in one step.
+export function InviteStudentModal({ propertyId, onClose }) {
+  const queryClient = useQueryClient();
+  const { user: me } = useAuth();
+  const [f, setF] = useState({ fullName: '', email: '', phone: '' });
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const set = (key) => (e) => setF((prev) => ({ ...prev, [key]: e.target.value }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const resident = await createResident({ propertyId, ...f });
+      await queryClient.invalidateQueries({ queryKey: ['residents'] });
+      setResult({ ...(await inviteResident(resident.id)), phone: f.phone });
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (result) {
+    return (
+      <Modal title="Student invited" onClose={onClose}>
+        <p className="text-sm text-slate-700">{f.fullName} was added as a resident and invited. We emailed them a link to set their password; you can also send it to their phone. Assign a bed from the Residents page.</p>
+        <div className="mt-3">
+          <InvitePhoneShare token={result.inviteToken} phone={result.phone} name={f.fullName} inviter={me.name} />
+        </div>
+        <div className="mt-4 flex justify-end"><button type="button" onClick={onClose} className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-onaccent">Done</button></div>
+      </Modal>
+    );
+  }
+
+  return (
+    <Modal title="Invite student" onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <ErrorBanner error={error} />
+        <Field label="Full name" required minLength={2} maxLength={100} value={f.fullName} onChange={set('fullName')} />
+        <Field label="Email (used to sign in)" type="email" required value={f.email} onChange={set('email')} />
+        <Field label="Phone (the invite can be sent here on WhatsApp or SMS)" type="tel" inputMode="tel" required value={f.phone} onChange={set('phone')} />
+        <div className="flex justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className="rounded-md border border-slate-300 px-3 py-2 text-sm">Cancel</button>
+          <button type="submit" disabled={busy} className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-onaccent hover:bg-accent-hover disabled:opacity-60">{busy ? 'Inviting…' : 'Invite student'}</button>
         </div>
       </form>
     </Modal>

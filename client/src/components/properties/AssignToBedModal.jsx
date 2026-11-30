@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import ErrorBanner from '../ErrorBanner.jsx';
@@ -26,7 +27,7 @@ export default function AssignToBedModal({ propertyId, bed, room, takenResidentI
       <div className="space-y-4">
         <ErrorBanner error={residents.error} />
         {residents.isLoading ? (
-          <p className="text-sm text-slate-500">Loading residents…</p>
+          <SkeletonList rows={2} />
         ) : free.length === 0 ? (
           <p className="text-sm text-slate-600">Every active resident already has a bed. Add a resident first, from the Residents page.</p>
         ) : (

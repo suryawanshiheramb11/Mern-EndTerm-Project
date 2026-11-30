@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ErrorBanner from '../ErrorBanner.jsx';
@@ -27,7 +28,7 @@ export default function RoomsTab({ propertyId }) {
     }
   };
 
-  if (isLoading) return <p className="text-slate-500">Loading rooms…</p>;
+  if (isLoading) return <SkeletonList />;
   if (error) return <ErrorBanner error={error} />;
 
   return (

@@ -1,3 +1,4 @@
+import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -51,7 +52,7 @@ export default function DashboardPage() {
   const series = (key) => trend.data?.months.map((m) => m[key]);
   const d = o?.definitions ?? {};
 
-  if (properties.isLoading) return <p className="text-slate-500">Loading…</p>;
+  if (properties.isLoading) return <SkeletonList />;
   if (!items.length) {
     return (
       <div className="space-y-2">
@@ -71,7 +72,7 @@ export default function DashboardPage() {
         </div>
       </div>
       <ErrorBanner error={properties.error ?? overview.error ?? trend.error} />
-      {overview.isLoading && <p className="text-slate-500">Loading…</p>}
+      {overview.isLoading && <SkeletonList />}
 
       {o && (
         <>
