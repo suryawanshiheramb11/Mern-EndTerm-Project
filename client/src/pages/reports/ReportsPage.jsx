@@ -1,4 +1,4 @@
-import { SkeletonList } from '../../components/Skeleton.jsx';
+import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
@@ -98,7 +98,7 @@ export default function ReportsPage() {
         ))}
       </div>
       <ErrorBanner error={active.error ?? exportError} />
-      {active.isLoading && <SkeletonList />}
+      {active.isLoading && <SkeletonTable cols={5} />}
 
       {tab === 'occupancy' && occupancy.data && (
         <>

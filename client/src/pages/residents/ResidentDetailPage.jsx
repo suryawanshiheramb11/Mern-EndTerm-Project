@@ -1,4 +1,4 @@
-import { SkeletonList } from '../../components/Skeleton.jsx';
+import { SkeletonList, SkeletonDetail } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -58,7 +58,7 @@ export default function ResidentDetailPage() {
   const refunds = useQuery({ queryKey: ['refunds', { residentId }], queryFn: () => listRefunds({ residentId }), enabled: showRent });
   const refundByStay = new Map((refunds.data?.items ?? []).map((x) => [String(x.stay?.id ?? x.stay), x]));
 
-  if (resident.isLoading) return <SkeletonList />;
+  if (resident.isLoading) return <SkeletonDetail />;
   if (resident.error) return <ErrorBanner error={resident.error} />;
 
   const r = resident.data;

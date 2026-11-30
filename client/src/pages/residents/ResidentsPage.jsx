@@ -1,4 +1,4 @@
-import { SkeletonList } from '../../components/Skeleton.jsx';
+import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -59,7 +59,7 @@ export default function ResidentsPage() {
         </select>
       </div>
 
-      {residents.isLoading && <SkeletonList />}
+      {residents.isLoading && <SkeletonTable cols={5} />}
       <ErrorBanner error={residents.error} />
 
       {residents.data &&

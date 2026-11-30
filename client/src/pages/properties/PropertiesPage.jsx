@@ -1,4 +1,4 @@
-import { SkeletonList } from '../../components/Skeleton.jsx';
+import { SkeletonCards } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -24,7 +24,7 @@ export default function PropertiesPage() {
         )}
       </div>
 
-      {isLoading && <SkeletonList />}
+      {isLoading && <SkeletonCards />}
       <ErrorBanner error={error} />
 
       {data && data.items.length === 0 && (

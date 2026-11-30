@@ -1,4 +1,4 @@
-import { SkeletonList } from '../../components/Skeleton.jsx';
+import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
@@ -55,7 +55,7 @@ export default function RefundsPage() {
         </select>
       </div>
       <ErrorBanner error={error ?? refunds.error} />
-      {refunds.isLoading ? <SkeletonList /> : <RefundsTable items={refunds.data?.items ?? []} isOwner={user.role === 'owner'} onAction={onAction} />}
+      {refunds.isLoading ? <SkeletonTable cols={6} /> : <RefundsTable items={refunds.data?.items ?? []} isOwner={user.role === 'owner'} onAction={onAction} />}
       {paying && <PayRefundModal refund={paying} onClose={() => setPaying(null)} />}
     </div>
   );

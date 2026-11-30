@@ -1,4 +1,4 @@
-import { SkeletonList } from '../../components/Skeleton.jsx';
+import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
@@ -49,7 +49,7 @@ export default function ExpensesPage() {
       </div>
 
       <ErrorBanner error={expenses.error} />
-      {expenses.isLoading ? <SkeletonList /> : rows.length === 0 ? (
+      {expenses.isLoading ? <SkeletonTable cols={5} /> : rows.length === 0 ? (
         <p className="text-sm text-slate-500">No expenses for this selection.</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">

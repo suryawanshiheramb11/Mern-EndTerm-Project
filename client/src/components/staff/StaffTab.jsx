@@ -1,4 +1,4 @@
-import { SkeletonList } from '../../components/Skeleton.jsx';
+import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ErrorBanner from '../ErrorBanner.jsx';
@@ -36,7 +36,7 @@ export default function StaffTab({ propertyId }) {
         <button type="button" onClick={() => setModal({ type: 'create' })} className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-onaccent hover:bg-accent-hover">Create login</button>
       </div>
       <ErrorBanner error={staff.error ?? error} />
-      {staff.isLoading ? <SkeletonList /> : rows.length === 0 ? (
+      {staff.isLoading ? <SkeletonTable cols={4} rows={3} /> : rows.length === 0 ? (
         <p className="text-sm text-slate-500">No staff yet. Invite a warden or maintenance person (or a student) and choose exactly what they can do.</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">

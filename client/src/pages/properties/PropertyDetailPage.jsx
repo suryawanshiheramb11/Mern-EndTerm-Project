@@ -1,4 +1,4 @@
-import { SkeletonList } from '../../components/Skeleton.jsx';
+import { SkeletonDetail } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -33,7 +33,7 @@ export default function PropertyDetailPage() {
   const property = useQuery({ queryKey: ['property', propertyId], queryFn: () => getProperty(propertyId) });
   const overview = useQuery({ queryKey: ['property', propertyId, 'overview'], queryFn: () => getOverview(propertyId) });
 
-  if (property.isLoading) return <SkeletonList />;
+  if (property.isLoading) return <SkeletonDetail cards={2} />;
   if (property.error) return <ErrorBanner error={property.error} />;
 
   const p = property.data;
