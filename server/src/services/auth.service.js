@@ -26,6 +26,13 @@ export const deliverToken = (kind, email, token) => {
   if (!env.isProd) logger.info(`[dev] ${kind} token for ${email}: ${token}`);
 };
 
+/** Emails in SUPER_ADMIN_EMAILS become superadmin, but only once the address is proven (never from a bare sign-up). */
+const promoteSuperAdmin = async (user) => {
+  if (user.role === 'superadmin' || !user.emailVerified || !env.SUPER_ADMIN_EMAILS.includes(user.email)) return;
+  user.role = 'superadmin';
+  await user.save();
+};
+
 const issueSession = async (user, { userAgent, ip }) => {
   const refreshToken = generateToken(48);
   await RefreshToken.create({
@@ -80,6 +87,7 @@ export const login = async ({ email, password }, meta) => {
   user.failedLoginCount = 0;
   user.lockedUntil = undefined;
   await user.save();
+  await promoteSuperAdmin(user);
   return { user, tokens: await issueSession(user, meta) };
 };
 
@@ -152,6 +160,7 @@ export const verifyEmail = async (token) => {
   user.emailVerificationToken = undefined;
   user.emailVerificationExpires = undefined;
   await user.save();
+  await promoteSuperAdmin(user);
 };
 
 /** Signed-in password change. The current password is required unless a temporary one is being replaced. */
@@ -228,6 +237,7 @@ export const googleSignIn = async ({ credential, intent }, meta) => {
   }
   user.lastLoginAt = new Date();
   await user.save();
+  await promoteSuperAdmin(user);
   return { user, tokens: await issueSession(user, meta) };
 };
 
@@ -272,11 +282,10 @@ export const verifyOtp = async ({ email, code }, meta) => {
   if (!safeEqual(otp.codeHash, otpHash(user._id, code))) throw bad();
   await LoginOtp.deleteOne({ _id: otp._id });
   if (user.status === 'suspended') throw ApiError.forbidden('Account is suspended');
-  if (user.status === 'invited') {
-    user.status = 'active';
-    user.emailVerified = true;
-  }
+  user.emailVerified = true; // the code was delivered to this mailbox
+  if (user.status === 'invited') user.status = 'active';
   user.lastLoginAt = new Date();
   await user.save();
+  await promoteSuperAdmin(user);
   return { user, tokens: await issueSession(user, meta) };
 };

@@ -7,6 +7,7 @@ import { ApiError } from '../utils/ApiError.js';
 
 /*
  * Property-scope semantics:
+ *   superadmin   -> every active property (platform operator)
  *   owner        -> properties where Property.owner === user._id
  *   warden/staff -> only properties listed in user.propertyAccess, with the required permission
  *   student      -> only the property of their active stay (via Resident.userId)
@@ -28,6 +29,7 @@ const holds = (user, propertyId, required) => {
  * where they hold it (owners hold everything; students are scoped by ownership elsewhere).
  */
 export const getUserPropertyIds = async (user, { permission } = {}) => {
+  if (user.role === 'superadmin') return Property.find({ isActive: true }).distinct('_id');
   if (user.role === 'owner') {
     return Property.find({ owner: user._id, isActive: true }).distinct('_id');
   }
@@ -46,6 +48,7 @@ export const getUserPropertyIds = async (user, { permission } = {}) => {
 };
 
 const canReach = async (user, propertyId) => {
+  if (user.role === 'superadmin') return Property.exists({ _id: propertyId, isActive: true });
   if (user.role === 'owner') return Property.exists({ _id: propertyId, owner: user._id, isActive: true });
   if (user.role === 'warden' || user.role === 'maintenance') {
     const granted = user.propertyAccess.some((entry) => String(entry.property) === propertyId);
@@ -69,7 +72,7 @@ export const assertPropertyAccess = async (user, propertyId, { permission } = {}
   if (!mongoose.isValidObjectId(id) || !(await canReach(user, id))) {
     throw ApiError.notFound('Property not found');
   }
-  if (!permission || user.role === 'owner') return;
+  if (!permission || user.role === 'owner' || user.role === 'superadmin') return;
 
   // Staff (wardens and maintenance) can hold permissions; nobody else can.
   if ((user.role !== 'warden' && user.role !== 'maintenance') || !holds(user, id, permission)) {

@@ -5,6 +5,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { outstandingOf } from '../utils/billing.js';
 import { recordPayment } from './payment.service.js';
 import { loadInScope } from './scope.js';
+import { addPaidDays, PERIOD_DAYS } from './billing.service.js';
 
 /*
  * Online rent payment through Razorpay Standard Checkout (no SDK; plain REST + HMAC).
@@ -76,6 +77,33 @@ export const createOrder = async (user, { chargeId, amountPaise: requested }) =>
   return { orderId: order.id, keyId: env.RAZORPAY_KEY_ID, amountPaise, currency: 'INR', description: `Rent ${charge.periodKey}` };
 };
 
+/* ---------- Owner subscription (StayOS plan) ---------- */
+
+export const createSubscriptionOrder = async (user, { months }) => {
+  if (user.role !== 'owner') throw ApiError.forbidden('Only owners subscribe to a plan');
+  credentials();
+  const amountPaise = env.PLAN_PRICE_RUPEES * 100 * months;
+  const order = await razorpayFetch('/orders', {
+    method: 'POST',
+    body: JSON.stringify({
+      amount: amountPaise,
+      currency: 'INR',
+      receipt: `sub_${String(user._id).slice(-10)}_${Date.now().toString(36)}`,
+      notes: { kind: 'subscription', ownerId: String(user._id), months: String(months) },
+    }),
+  });
+  return { orderId: order.id, keyId: env.RAZORPAY_KEY_ID, amountPaise, currency: 'INR', description: `StayOS plan, ${months} month${months > 1 ? 's' : ''}` };
+};
+
+// Months and owner come from the Razorpay order (set by us when it was created), never from the caller.
+const settleSubscription = async ({ order, paymentId, user }) => {
+  const { ownerId, months } = order.notes;
+  if (user && String(user._id) !== ownerId) throw ApiError.forbidden('This payment belongs to another account');
+  const count = Number(months);
+  if (!Number.isInteger(count) || count < 1 || count > 12 || order.amount !== env.PLAN_PRICE_RUPEES * 100 * count) throw ApiError.badRequest('Payment amount does not match the plan');
+  return addPaidDays(ownerId, { days: count * PERIOD_DAYS, source: 'razorpay', amountPaise: order.amount, paymentId, orderId: order.id });
+};
+
 /**
  * Shared by the browser callback and the webhook. Razorpay is the source of truth: the amount, the
  * charge (from the order notes) and the "captured" state all come from Razorpay, never from the caller.
@@ -87,6 +115,8 @@ const recordOrderPayment = async ({ orderId, paymentId, user }) => {
   if (rzpPayment.order_id !== orderId) throw ApiError.badRequest('This payment does not belong to that order');
   if (rzpPayment.status !== 'captured') throw ApiError.conflict('The payment has not completed yet');
   if (rzpPayment.amount !== order.amount) throw ApiError.badRequest('Payment amount does not match the order');
+
+  if (order.notes?.kind === 'subscription') return settleSubscription({ order, paymentId, user });
 
   const { chargeId, residentId, propertyId } = order.notes ?? {};
   const charge = user

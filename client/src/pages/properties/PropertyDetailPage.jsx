@@ -1,3 +1,4 @@
+import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonDetail } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -62,7 +63,7 @@ export default function PropertyDetailPage() {
       )}
 
       <div className="border-b border-slate-200">
-        {[...TABS, ...(user.role === 'owner' ? [{ id: 'staff', label: 'Staff' }] : [])].map((t) => (
+        {[...TABS, ...(isOwnerLike(user) ? [{ id: 'staff', label: 'Staff' }] : [])].map((t) => (
           <button
             key={t.id}
             type="button"
@@ -76,7 +77,7 @@ export default function PropertyDetailPage() {
 
       {tab === 'rooms' && <RoomsTab propertyId={propertyId} />}
       {tab === 'beds' && <BedsTab propertyId={propertyId} />}
-      {tab === 'staff' && user.role === 'owner' && <StaffTab propertyId={propertyId} />}
+      {tab === 'staff' && isOwnerLike(user) && <StaffTab propertyId={propertyId} />}
     </div>
   );
 }

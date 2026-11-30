@@ -1,3 +1,4 @@
+import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -22,7 +23,7 @@ const select = 'rounded-md border border-slate-300 bg-white px-2 py-2 text-sm';
 export default function RentPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const isOwner = user.role === 'owner';
+  const isOwner = isOwnerLike(user);
   const [tab, setTab] = useState('charges');
   const [propertyId, setPropertyId] = useState('');
   const [status, setStatus] = useState('');

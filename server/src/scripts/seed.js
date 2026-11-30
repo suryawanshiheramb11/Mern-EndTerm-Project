@@ -32,6 +32,8 @@ import * as complaints from '../services/complaint.service.js';
 import { commitCheckout } from '../services/checkout.service.js';
 import { recordPayment } from '../services/payment.service.js';
 import { reconcileOverdue } from '../services/reconcile.service.js';
+import { Subscription } from '../models/Subscription.js';
+import { addPaidDays } from '../services/billing.service.js';
 
 export const DEMO_PASSWORD = 'Demo@12345';
 const DEMO_DOMAIN = '@stayos.demo';
@@ -63,7 +65,7 @@ export const wipeDemo = async () => {
   }
   const demoUsers = await User.find({ email: { $regex: `${DEMO_DOMAIN.replace('.', '\\.')}$` } }, { _id: 1 }).lean();
   const ids = demoUsers.map((u) => u._id);
-  await Promise.all([RefreshToken.deleteMany({ user: { $in: ids } }), Notification.collection.deleteMany({ user: { $in: ids } }), User.deleteMany({ _id: { $in: ids } })]);
+  await Promise.all([Subscription.deleteMany({ owner: { $in: ids } }), RefreshToken.deleteMany({ user: { $in: ids } }), Notification.collection.deleteMany({ user: { $in: ids } }), User.deleteMany({ _id: { $in: ids } })]);
 };
 
 const credentials = (rows) => rows.map((r) => `  ${r.role.padEnd(12)} ${r.email.padEnd(28)} ${DEMO_PASSWORD}`).join('\n');
@@ -242,7 +244,12 @@ export const runSeed = async ({ force = false, log = () => {} } = {}) => {
     expenseCount += 1;
   }
 
+  // Demo owner stays on a paid plan for a year so a client demo never hits the trial wall.
+  await addPaidDays(owner._id, { days: 365, source: 'granted', by: owner._id });
+  const admin = await makeUser({ name: 'Heramb (Platform Admin)', email: `admin${DEMO_DOMAIN}`, role: 'superadmin' });
+
   const accounts = [
+    { role: 'superadmin', email: admin.email },
     { role: 'owner', email: owner.email },
     ...staff.map((u) => ({ role: u.role, email: u.email })),
     ...students.map((u) => ({ role: 'student', email: u.email })),

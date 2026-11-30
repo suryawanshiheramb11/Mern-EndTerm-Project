@@ -6,6 +6,8 @@ import Icon from '../../components/Icon.jsx';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
 import PropertyPicker, { useActiveProperty } from '../../components/reports/PropertyPicker.jsx';
 import Sparkline from '../../components/reports/Sparkline.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { ROLE_HOME } from '../../lib/roles.js';
 import { formatPaise, formatPeriod, todayISO } from '../../lib/format.js';
 import { getOverview, getTrend } from '../../services/reports.js';
 
@@ -32,14 +34,16 @@ function Kpi({ label, value, sub, source, trend, tone, big, progress }) {
   );
 }
 
-const ACTIONS = (propertyId) => [
-  { to: '/owner/residents', label: 'Add resident' },
-  { to: `/owner/properties/${propertyId}`, label: 'View beds' },
-  { to: '/owner/rent', label: 'Record payment' },
-  { to: '/owner/reports', label: 'View reports' },
+const ACTIONS = (propertyId, home) => [
+  { to: `${home}/residents`, label: 'Add resident' },
+  { to: `${home}/properties/${propertyId}`, label: 'View beds' },
+  { to: `${home}/rent`, label: 'Record payment' },
+  { to: `${home}/reports`, label: 'View reports' },
 ];
 
 export default function DashboardPage() {
+  const { user } = useAuth();
+  const home = ROLE_HOME[user.role];
   const { properties, items } = useActiveProperty();
   const [selected, setSelected] = useState('');
   const [periodKey, setPeriodKey] = useState(todayISO().slice(0, 7));
@@ -57,7 +61,7 @@ export default function DashboardPage() {
     return (
       <div className="space-y-2">
         <h1 className="page-title">Dashboard</h1>
-        <p className="text-slate-500">You have no properties yet. <Link className="font-medium underline" to="/owner/properties">Add your first property</Link>.</p>
+        <p className="text-slate-500">You have no properties yet. <Link className="font-medium underline" to={`${home}/properties`}>Add your first property</Link>.</p>
       </div>
     );
   }
@@ -77,11 +81,11 @@ export default function DashboardPage() {
       {o && (
         <>
           {o.occupancy.totalBeds === 0 && (
-            <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">No beds yet. <Link className="font-medium underline" to={`/owner/properties/${propertyId}`}>Add rooms and beds</Link> to start tracking occupancy.</p>
+            <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">No beds yet. <Link className="font-medium underline" to={`${home}/properties/${propertyId}`}>Add rooms and beds</Link> to start tracking occupancy.</p>
           )}
           {o.rent.chargedPaise === 0 && (
             <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              No charges yet for {formatPeriod(o.period)}. <Link className="font-medium underline" to="/owner/rent">Generate charges</Link>.
+              No charges yet for {formatPeriod(o.period)}. <Link className="font-medium underline" to={`${home}/rent`}>Generate charges</Link>.
             </p>
           )}
 
@@ -113,7 +117,7 @@ export default function DashboardPage() {
       )}
 
       <div className="flex flex-wrap gap-2" aria-label="Quick actions">
-        {ACTIONS(propertyId).map((a) => (
+        {ACTIONS(propertyId, home).map((a) => (
           <Link key={a.to + a.label} to={a.to} className="card px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">{a.label}</Link>
         ))}
       </div>

@@ -1,3 +1,4 @@
+import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonCards } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -17,7 +18,7 @@ export default function PropertiesPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="page-title">Properties</h1>
-        {user.role === 'owner' && (
+        {isOwnerLike(user) && (
           <button type="button" onClick={() => setCreating(true)} className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-onaccent hover:bg-accent-hover">
             New property
           </button>
@@ -29,7 +30,7 @@ export default function PropertiesPage() {
 
       {data && data.items.length === 0 && (
         <p className="rounded-lg border border-dashed border-slate-300 p-10 text-center text-slate-500">
-          {user.role === 'owner' ? 'No properties yet — create your first one.' : 'No properties have been assigned to you.'}
+          {isOwnerLike(user) ? 'No properties yet — create your first one.' : 'No properties have been assigned to you.'}
         </p>
       )}
 

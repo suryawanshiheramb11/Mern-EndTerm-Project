@@ -1,3 +1,4 @@
+import { isOwnerLike } from '../../lib/roles.js';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import Modal from '../Modal.jsx';
@@ -26,7 +27,7 @@ function Line({ label, value, strong, tone }) {
 export default function CheckoutModal({ stay, onClose }) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const isOwner = user.role === 'owner';
+  const isOwner = isOwnerLike(user);
   const [step, setStep] = useState(1);
   const [date, setDate] = useState(todayISO());
   const [rows, setRows] = useState([]);

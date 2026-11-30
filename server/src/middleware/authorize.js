@@ -2,7 +2,8 @@ import { ApiError } from '../utils/ApiError.js';
 
 export const authorize = (...roles) => (req, _res, next) => {
   if (!req.user) return next(ApiError.unauthorized('Authentication required'));
-  if (!roles.includes(req.user.role)) return next(ApiError.forbidden('Insufficient permissions'));
+  // The platform operator can use every role-guarded endpoint.
+  if (req.user.role !== 'superadmin' && !roles.includes(req.user.role)) return next(ApiError.forbidden('Insufficient permissions'));
   return next();
 };
 

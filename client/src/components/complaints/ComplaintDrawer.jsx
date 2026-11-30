@@ -1,3 +1,4 @@
+import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -119,7 +120,7 @@ function Actions({ complaint, onChanged }) {
         </form>
       )}
       {mode === 'reopen' && (
-        <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); run(() => (user.role === 'student' || user.role === 'owner' ? reopenAsStudent : (cid, b) => transition(cid, 'reopen', b))(id, { reason: f.text })); }}>
+        <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); run(() => (user.role === 'student' || isOwnerLike(user) ? reopenAsStudent : (cid, b) => transition(cid, 'reopen', b))(id, { reason: f.text })); }}>
           <Field label="Why is it being reopened?" required minLength={3} maxLength={500} value={f.text} onChange={set('text')} />
           <button type="submit" disabled={busy} className={primary}>Reopen</button>
         </form>

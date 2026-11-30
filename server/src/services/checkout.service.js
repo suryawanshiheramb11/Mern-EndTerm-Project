@@ -164,8 +164,8 @@ const waiveFutureCharge = async (charge, user, { session, onRollback }) => {
 
 export const commitCheckout = async (user, stayId, input) => {
   const { force = false, forceReason, approveRefundNow = false, notes } = input;
-  if (force && user.role !== 'owner') throw ApiError.forbidden('Only an owner can override blocking issues');
-  if (approveRefundNow && user.role !== 'owner') throw ApiError.forbidden('Only an owner can approve a refund');
+  if (force && !['owner', 'superadmin'].includes(user.role)) throw ApiError.forbidden('Only an owner can override blocking issues');
+  if (approveRefundNow && !['owner', 'superadmin'].includes(user.role)) throw ApiError.forbidden('Only an owner can approve a refund');
   if (force && !forceReason) throw fieldError('forceReason', 'A reason is required to override blocking issues');
 
   const stay = await loadActiveStay(user, stayId);

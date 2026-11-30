@@ -1,13 +1,18 @@
 import { hasAnyPermission, PERMISSIONS as P } from '../lib/permissions.js';
-import { ROLE_HOME } from '../lib/roles.js';
+import { isOwnerLike, ROLE_HOME } from '../lib/roles.js';
 
 // One source for the sidebar and the mobile menu, so both always show the same destinations.
 export const buildNavLinks = (user, pathname) => {
   const home = ROLE_HOME[user.role];
-  const isOwner = user.role === 'owner';
+  const isOwner = isOwnerLike(user);
+  const isSuper = user.role === 'superadmin';
   const starts = (path) => pathname.startsWith(path);
   const links = [];
-  if (isOwner) links.push({ to: home, label: 'Dashboard', icon: 'dashboard', active: pathname === home });
+  if (isSuper) links.push({ to: home, label: 'Platform', icon: 'shield', active: pathname === home });
+  if (isOwner) {
+    const dash = isSuper ? `${home}/dashboard` : home;
+    links.push({ to: dash, label: 'Dashboard', icon: 'dashboard', active: pathname === dash });
+  }
   links.push({
     to: isOwner ? `${home}/properties` : home,
     label: 'Properties',
@@ -23,5 +28,6 @@ export const buildNavLinks = (user, pathname) => {
   if (user.role !== 'maintenance' && hasAnyPermission(user, P.FINANCES_VIEW)) links.push({ to: `${home}/expenses`, label: 'Expenses', icon: 'receipt', active: starts(`${home}/expenses`) });
   if (user.role !== 'maintenance' && hasAnyPermission(user, P.FINANCES_VIEW, P.REPORTS_VIEW)) links.push({ to: `${home}/reports`, label: 'Reports', icon: 'chart', active: starts(`${home}/reports`) });
   links.push({ to: `${home}/complaints`, label: user.role === 'maintenance' ? 'My tasks' : 'Complaints', icon: 'message', active: starts(`${home}/complaints`) });
+  if (user.role === 'owner') links.push({ to: `${home}/billing`, label: 'Plan & billing', icon: 'card', active: starts(`${home}/billing`) });
   return links;
 };

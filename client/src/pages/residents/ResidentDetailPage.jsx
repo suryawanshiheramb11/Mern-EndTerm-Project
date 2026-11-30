@@ -1,3 +1,4 @@
+import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonList, SkeletonDetail } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -41,7 +42,7 @@ export default function ResidentDetailPage() {
   const [modal, setModal] = useState(null);
   const [checkInInvite, setCheckInInvite] = useState(null);
   const { onAction, modal: actionModal, error: actionError, openReceipt } = useRentActions();
-  const isStaffWithData = user.role === 'owner' || user.role === 'warden'; // maintenance sees neither money nor health data
+  const isStaffWithData = isOwnerLike(user) || user.role === 'warden'; // maintenance sees neither money nor health data
   // Wardens without payments.view never fire the finance requests (they would only be refused).
   const showRent = isStaffWithData && hasAnyPermission(user, PERMISSIONS.PAYMENTS_VIEW);
 
@@ -160,9 +161,9 @@ export default function ResidentDetailPage() {
           <BalanceSummary residentId={residentId} />
           <ErrorBanner error={charges.error ?? payments.error ?? actionError} />
           <h3 className="text-sm font-medium text-slate-700">Charges</h3>
-          <ChargesTable items={charges.data?.items ?? []} showResident={false} isOwner={user.role === 'owner'} onAction={onAction} />
+          <ChargesTable items={charges.data?.items ?? []} showResident={false} isOwner={isOwnerLike(user)} onAction={onAction} />
           <h3 className="text-sm font-medium text-slate-700">Payments</h3>
-          <PaymentsTable items={payments.data?.items ?? []} showResident={false} isOwner={user.role === 'owner'} onAction={onAction} />
+          <PaymentsTable items={payments.data?.items ?? []} showResident={false} isOwner={isOwnerLike(user)} onAction={onAction} />
         </section>
       )}
 

@@ -1,0 +1,104 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import ErrorBanner from '../../components/ErrorBanner.jsx';
+import { SkeletonKpis, SkeletonTable } from '../../components/Skeleton.jsx';
+import useDebounced from '../../hooks/useDebounced.js';
+import { formatPaise } from '../../lib/format.js';
+import { extendOwner, getPlatformOverview, listPlatformOwners, setOwnerStatus } from '../../services/platform.js';
+
+const PLAN = {
+  trialing: 'bg-blue-50 text-blue-700',
+  active: 'bg-green-50 text-green-700',
+  expired: 'bg-red-50 text-red-700',
+};
+const date = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+
+const Stat = ({ label, value, sub }) => (
+  <div className="card p-4">
+    <p className="text-[13px] font-medium text-slate-500">{label}</p>
+    <p className="tnum mt-2 text-2xl font-semibold tracking-tight text-slate-800">{value}</p>
+    {sub && <p className="mt-1 text-xs text-slate-500">{sub}</p>}
+  </div>
+);
+
+export default function PlatformPage() {
+  const qc = useQueryClient();
+  const [q, setQ] = useState('');
+  const search = useDebounced(q, 250);
+  const overview = useQuery({ queryKey: ['platform', 'overview'], queryFn: getPlatformOverview });
+  const owners = useQuery({ queryKey: ['platform', 'owners', search], queryFn: () => listPlatformOwners(search) });
+  const refresh = () => qc.invalidateQueries({ queryKey: ['platform'] });
+  const extend = useMutation({ mutationFn: ({ id, days }) => extendOwner(id, days), onSuccess: refresh });
+  const status = useMutation({ mutationFn: ({ id, next }) => setOwnerStatus(id, next), onSuccess: refresh });
+
+  const onExtend = (o) => {
+    const days = Number(window.prompt(`Give ${o.name} how many extra days of access?`, '30'));
+    if (Number.isInteger(days) && days > 0) extend.mutate({ id: o.id, days });
+  };
+  const onStatus = (o) => {
+    const next = o.status === 'suspended' ? 'active' : 'suspended';
+    if (window.confirm(`${next === 'suspended' ? 'Suspend' : 'Re-activate'} ${o.name}? ${next === 'suspended' ? 'They and their staff will be signed out.' : ''}`)) status.mutate({ id: o.id, next });
+  };
+
+  const o = overview.data;
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="page-title">Platform</h1>
+        <div className="flex gap-2 text-sm">
+          <Link to="/admin/properties" className="rounded-md border border-slate-300 px-3 py-2 font-medium hover:bg-slate-50">All properties</Link>
+          <Link to="/admin/dashboard" className="rounded-md border border-slate-300 px-3 py-2 font-medium hover:bg-slate-50">Property dashboard</Link>
+        </div>
+      </div>
+      <ErrorBanner error={overview.error ?? owners.error ?? extend.error ?? status.error} />
+
+      {overview.isLoading ? <SkeletonKpis /> : o && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat label="Owners" value={o.owners} sub={`${o.paying} paying · ${o.trialing} on trial · ${o.expired} expired`} />
+          <Stat label="Properties" value={o.properties} />
+          <Stat label="Residents" value={o.residents} />
+          <Stat label="Subscription revenue" value={formatPaise(o.revenuePaise)} sub="Captured through Razorpay" />
+        </div>
+      )}
+
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-800">Owners</h2>
+          <input aria-label="Search owners" type="search" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm sm:w-72" />
+        </div>
+        {owners.isLoading ? <SkeletonTable cols={6} /> : (
+          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            <table className="w-full min-w-[820px] text-left text-sm">
+              <thead className="bg-slate-50 text-xs font-medium text-slate-500">
+                <tr>
+                  <th className="px-4 py-2">Owner</th><th className="px-4 py-2">Properties</th><th className="px-4 py-2">Residents</th>
+                  <th className="px-4 py-2">Plan</th><th className="px-4 py-2">Access until</th><th className="px-4 py-2">Joined</th><th className="px-4 py-2" />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {(owners.data ?? []).length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-slate-500">No owners found.</td></tr>}
+                {(owners.data ?? []).map((w) => (
+                  <tr key={w.id}>
+                    <td className="px-4 py-3"><div className="font-medium text-slate-800">{w.name}{w.status === 'suspended' && <span className="ml-2 rounded bg-red-50 px-1.5 py-0.5 text-xs text-red-700">Suspended</span>}</div><div className="text-xs text-slate-500">{w.email}</div></td>
+                    <td className="px-4 py-3">{w.properties}</td>
+                    <td className="px-4 py-3">{w.residents}</td>
+                    <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${PLAN[w.plan.status]}`}>{w.plan.status === 'trialing' ? 'Trial' : w.plan.status}</span></td>
+                    <td className="px-4 py-3">{date(w.plan.accessUntil)}<span className="block text-xs text-slate-500">{w.plan.daysLeft} days left</span></td>
+                    <td className="px-4 py-3">{date(w.createdAt)}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => onExtend(w)} className="rounded border border-slate-300 px-2 py-1 text-xs font-medium hover:bg-slate-50">Extend</button>
+                        <button type="button" onClick={() => onStatus(w)} className="rounded border border-slate-300 px-2 py-1 text-xs font-medium hover:bg-slate-50">{w.status === 'suspended' ? 'Activate' : 'Suspend'}</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

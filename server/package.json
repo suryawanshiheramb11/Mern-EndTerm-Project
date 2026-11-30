@@ -11,6 +11,7 @@
     "test:replset": "TEST_REPLSET=1 vitest run",
     "lint": "eslint .",
     "seed": "node src/scripts/seed.js",
+    "make-superadmin": "node src/scripts/makeSuperAdmin.js",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

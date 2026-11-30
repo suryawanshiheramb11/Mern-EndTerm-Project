@@ -58,6 +58,11 @@ export const env = Object.freeze({
   // Razorpay (test or live keys). Without both, online payment endpoints answer 503.
   RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
   RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET,
+  // Platform operators: emails that become superadmin once the address is verified (Google sign-in, email link or code).
+  SUPER_ADMIN_EMAILS: Object.freeze((process.env.SUPER_ADMIN_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)),
+  // Owner subscription: a free trial, then a monthly fee paid through Razorpay.
+  TRIAL_DAYS: Number(process.env.TRIAL_DAYS ?? 14),
+  PLAN_PRICE_RUPEES: Number(process.env.PLAN_PRICE_RUPEES ?? 159),
   // Google sign-in: the OAuth client id from Google Cloud Console. Without it, Google sign-in is off.
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   // Razorpay webhook secret (Dashboard > Webhooks). Without it the webhook endpoint answers 503.

@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { ALL_ASSIGNABLE } from '../config/permissions.js';
 
-export const USER_ROLES = ['owner', 'warden', 'student', 'maintenance'];
+export const USER_ROLES = ['superadmin', 'owner', 'warden', 'student', 'maintenance'];
 export const USER_STATUSES = ['active', 'invited', 'suspended'];
 
 const BCRYPT_ROUNDS = 12;

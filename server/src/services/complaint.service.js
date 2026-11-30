@@ -24,7 +24,8 @@ export const slaDueFor = (urgency, from = new Date()) => new Date(from.getTime()
 
 const fieldError = (field, message) => ApiError.badRequest('Validation failed', [{ field, message }]);
 const invalid = (action, status) => ApiError.conflict(`Cannot ${action} a complaint that is ${status.replace('_', ' ')}`);
-const isStaff = (user) => user.role === 'owner' || user.role === 'warden';
+const isOwnerLike = (user) => user.role === 'owner' || user.role === 'superadmin';
+const isStaff = (user) => isOwnerLike(user) || user.role === 'warden';
 
 /* ---------- what the current user may do (the API returns this; the UI just renders it) ---------- */
 
@@ -41,7 +42,7 @@ export const allowedActions = (user, c) => {
     if (['resolved', 'closed'].includes(c.status)) actions.push('reopen');
   }
   if (user.role === 'student' && ['resolved', 'closed'].includes(c.status) && withinReopenWindow(c)) actions.push('reopen');
-  if (user.role === 'owner' || assignee) {
+  if (isOwnerLike(user) || assignee) {
     if (c.assignedTo && ['assigned', 'in_progress', 'reopened'].includes(c.status)) actions.push('progress');
     if (c.status === 'in_progress') actions.push('resolve');
   }
@@ -165,7 +166,7 @@ export const assign = async (user, id, { assignedTo, priority }) => {
 };
 
 const requireAssigneeOrOwner = (user, c) => {
-  if (user.role === 'owner' || (c.assignedTo && String(c.assignedTo) === String(user._id))) return;
+  if (isOwnerLike(user) || (c.assignedTo && String(c.assignedTo) === String(user._id))) return;
   throw ApiError.forbidden('Only the assigned user or an owner can do this');
 };
 

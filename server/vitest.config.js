@@ -19,6 +19,7 @@ export default defineConfig({
       RAZORPAY_KEY_SECRET: 'unit-test-secret',
       RAZORPAY_WEBHOOK_SECRET: 'unit-webhook-secret',
       GOOGLE_CLIENT_ID: 'test-google-client.apps.googleusercontent.com',
+      SUPER_ADMIN_EMAILS: 'boss@example.com',
       ATTACHMENT_ALLOWED_HOSTS: 'files.example.com,*.cdn.example.com',
     },
   },

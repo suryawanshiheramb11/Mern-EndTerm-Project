@@ -5,6 +5,8 @@ import Home from './pages/Home.jsx';
 const Pricing = lazy(() => import('./pages/Pricing.jsx'));
 import Login from './pages/auth/Login.jsx';
 const Register = lazy(() => import('./pages/auth/Register.jsx'));
+const PlatformPage = lazy(() => import('./pages/admin/PlatformPage.jsx'));
+const BillingPage = lazy(() => import('./pages/billing/BillingPage.jsx'));
 const AccountPage = lazy(() => import('./pages/AccountPage.jsx'));
 const ChangePassword = lazy(() => import('./pages/auth/ChangePassword.jsx'));
 import UrlMask from './components/UrlMask.jsx';
@@ -34,7 +36,7 @@ import { ROLE_HOME } from './lib/roles.js';
 import { PERMISSIONS as P } from './lib/permissions.js';
 
 // Owners manage inventory and residents; wardens and maintenance see it read-only unless granted permissions.
-const INVENTORY_ROLES = ['owner', 'warden', 'maintenance'];
+const INVENTORY_ROLES = ['superadmin', 'owner', 'warden', 'maintenance'];
 
 const guard = (any, page) => <RequirePermission any={any}>{page}</RequirePermission>;
 
@@ -57,8 +59,10 @@ export default function App() {
       {INVENTORY_ROLES.map((role) => (
         <Route key={role} element={<ProtectedRoute roles={[role]} />}>
           <Route element={<AppShell />}>
-            <Route path={ROLE_HOME[role]} element={role === 'owner' ? <DashboardPage /> : <PropertiesPage />} />
-            {role === 'owner' && <Route path={`${ROLE_HOME[role]}/properties`} element={<PropertiesPage />} />}
+            <Route path={ROLE_HOME[role]} element={role === 'superadmin' ? <PlatformPage /> : role === 'owner' ? <DashboardPage /> : <PropertiesPage />} />
+            {role === 'superadmin' && <Route path={`${ROLE_HOME[role]}/dashboard`} element={<DashboardPage />} />}
+            {(role === 'owner' || role === 'superadmin') && <Route path={`${ROLE_HOME[role]}/properties`} element={<PropertiesPage />} />}
+            {role === 'owner' && <Route path={`${ROLE_HOME[role]}/billing`} element={<BillingPage />} />}
             {role !== 'maintenance' && <Route path={`${ROLE_HOME[role]}/expenses`} element={guard([P.FINANCES_VIEW], <ExpensesPage />)} />}
             {role !== 'maintenance' && <Route path={`${ROLE_HOME[role]}/reports`} element={guard([P.FINANCES_VIEW, P.REPORTS_VIEW], <ReportsPage />)} />}
             <Route path={`${ROLE_HOME[role]}/properties/:propertyId`} element={<PropertyDetailPage />} />

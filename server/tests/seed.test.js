@@ -59,7 +59,7 @@ describe('seed script', () => {
 
   it('logs in with the printed credentials and shows real numbers', { timeout: 120000 }, async () => {
     const out = await runSeed({});
-    expect(out.accounts.map((a) => a.role)).toEqual(['owner', 'warden', 'warden', 'maintenance', 'maintenance', 'maintenance', 'student', 'student', 'student']);
+    expect(out.accounts.map((a) => a.role)).toEqual(['superadmin', 'owner', 'warden', 'warden', 'maintenance', 'maintenance', 'maintenance', 'student', 'student', 'student']);
 
     const owner = request.agent(app);
     expect((await owner.post('/api/auth/login').send({ email: 'owner@stayos.demo', password: DEMO_PASSWORD })).status).toBe(200);

@@ -1,3 +1,4 @@
+import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -21,7 +22,7 @@ export default function ExpensesPage() {
   const [modal, setModal] = useState(null);
   const propertyId = selected || properties[0]?.id || '';
   const canEdit = hasPermission(user, propertyId, PERMISSIONS.FINANCES_EDIT);
-  const canVoid = user.role === 'owner'; // voiding is owner-only on the server
+  const canVoid = isOwnerLike(user); // voiding is owner-only on the server
   const set = (key) => (e) => setF((prev) => ({ ...prev, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
   const query = { propertyId, category: f.category, from: f.from, to: f.to, includeVoided: f.includeVoided ? 'true' : '' };

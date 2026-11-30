@@ -42,7 +42,7 @@ const SATISFIED_BY = {
 };
 
 export const hasPermission = (user, propertyId, permission) => {
-  if (user.role === 'owner') return true;
+  if (user.role === 'owner' || user.role === 'superadmin') return true;
   if (user.role !== 'warden' && user.role !== 'maintenance') return false;
   const granted = user.propertyAccess.find((a) => a.property === propertyId)?.permissions ?? [];
   return granted.includes(permission) || (SATISFIED_BY[permission] ?? []).some((alt) => granted.includes(alt));
@@ -52,7 +52,7 @@ export const canWrite = hasPermission;
 
 // True when the user holds the permission (any of the given ones) at any of their properties.
 export const hasAnyPermission = (user, ...permissions) => {
-  if (user.role === 'owner') return true;
+  if (user.role === 'owner' || user.role === 'superadmin') return true;
   if (user.role !== 'warden' && user.role !== 'maintenance') return false;
   return (user.propertyAccess ?? []).some((a) => permissions.some((p) => hasPermission(user, a.property, p)));
 };

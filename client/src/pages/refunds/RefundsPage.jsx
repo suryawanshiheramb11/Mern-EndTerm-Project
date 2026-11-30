@@ -1,3 +1,4 @@
+import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -55,7 +56,7 @@ export default function RefundsPage() {
         </select>
       </div>
       <ErrorBanner error={error ?? refunds.error} />
-      {refunds.isLoading ? <SkeletonTable cols={6} /> : <RefundsTable items={refunds.data?.items ?? []} isOwner={user.role === 'owner'} onAction={onAction} />}
+      {refunds.isLoading ? <SkeletonTable cols={6} /> : <RefundsTable items={refunds.data?.items ?? []} isOwner={isOwnerLike(user)} onAction={onAction} />}
       {paying && <PayRefundModal refund={paying} onClose={() => setPaying(null)} />}
     </div>
   );
