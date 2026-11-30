@@ -43,13 +43,23 @@ export const disconnectDB = async () => {
 // Unique and partial-unique indexes are load-bearing for bed allocation; build them before serving.
 export const ensureIndexes = () => Promise.all(Object.values(mongoose.models).map((model) => model.init()));
 
+// Serving traffic matters more than a perfect index set: if one index cannot be built (for example a clash with
+// an older release's index), say so loudly and carry on, instead of failing every request.
+const ensureIndexesTolerant = async () => {
+  const models = Object.values(mongoose.models);
+  const results = await Promise.allSettled(models.map((model) => model.init()));
+  results.forEach((r, i) => {
+    if (r.status === 'rejected') logger.error(`Index build failed for ${models[i].modelName}: ${r.reason?.message}. Run npm run db:sync-indexes.`);
+  });
+};
+
 // Serverless entry point: connect and build indexes once per instance, reusing the promise.
 // A failed attempt clears the cache so the next request retries.
 let ready;
 export const connectOnce = () => {
   ready ??= (async () => {
     await mongoose.connect(env.MONGO_URI, { serverSelectionTimeoutMS: 8000, maxPoolSize: Math.min(env.MONGO_MAX_POOL, 5), retryWrites: true });
-    await ensureIndexes();
+    await ensureIndexesTolerant();
     return mongoose.connection;
   })().catch((err) => {
     ready = undefined;

@@ -90,9 +90,9 @@ beforeEach(async () => {
 describe('stay indexes', () => {
   it('declares partial unique indexes for active stays', async () => {
     const indexes = await Stay.collection.indexes();
-    const byBed = indexes.find((i) => i.name === 'uniq_active_stay_per_bed');
-    expect(byBed).toMatchObject({ key: { bed: 1 }, unique: true, partialFilterExpression: { status: 'active' } });
-    expect(indexes.find((i) => i.name === 'uniq_active_stay_per_resident')).toMatchObject({ unique: true });
+    const byBed = indexes.find((i) => i.name === 'uniq_active_stay_per_bed_in_property');
+    expect(byBed).toMatchObject({ key: { property: 1, bed: 1 }, unique: true, partialFilterExpression: { status: 'active' } });
+    expect(indexes.find((i) => i.name === 'uniq_active_stay_per_resident_in_property')).toMatchObject({ unique: true });
   });
 
   it('rejects a second active stay on the same bed at the database level', async () => {

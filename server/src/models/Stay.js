@@ -55,15 +55,17 @@ staySchema.index({ property: 1, status: 1 });
 staySchema.index({ status: 1, expectedCheckOutDate: 1 });
 staySchema.index({ status: 1, checkInDate: 1 });
 
+// (These carry new names: an older release created indexes called uniq_active_stay_per_bed and ..._resident on a
+// different key, and MongoDB refuses to build an index whose name is taken. `npm run db:sync-indexes` drops the old ones.)
 // Database-level guarantees behind the application checks: at most one active stay per bed, and
 // per resident (a resident belongs to exactly one property, so this is "per property" too).
 staySchema.index(
   { property: 1, bed: 1 },
-  { unique: true, partialFilterExpression: { status: 'active' }, name: 'uniq_active_stay_per_bed' },
+  { unique: true, partialFilterExpression: { status: 'active' }, name: 'uniq_active_stay_per_bed_in_property' },
 );
 staySchema.index(
   { property: 1, resident: 1 },
-  { unique: true, partialFilterExpression: { status: 'active' }, name: 'uniq_active_stay_per_resident' },
+  { unique: true, partialFilterExpression: { status: 'active' }, name: 'uniq_active_stay_per_resident_in_property' },
 );
 
 export const Stay = mongoose.model('Stay', staySchema);

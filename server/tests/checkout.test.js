@@ -299,7 +299,7 @@ describe('checkout commit', () => {
   it('keeps the resident active while another stay is active, and rejects reservations', async () => {
     const ctx = await withStay();
     await pay(ctx, RENT);
-    await Stay.collection.dropIndex('uniq_active_stay_per_resident'); // simulate a second property's stay
+    await Stay.collection.dropIndex('uniq_active_stay_per_resident_in_property'); // simulate a second property's stay
     await Stay.create({ property: new mongoose.Types.ObjectId(), resident: ctx.resident.id, room: ctx.room.id, bed: new mongoose.Types.ObjectId(), checkInDate: new Date(), monthlyRentPaise: 1, billingDay: 1 });
     await checkout(ctx);
     expect((await Resident.findById(ctx.resident.id)).status).toBe('active');
