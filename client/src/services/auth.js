@@ -10,3 +10,4 @@ export const googleSignIn = async (credential, intent) => (await api.post('/auth
 export const requestOtp = async (email) => api.post('/auth/otp/request', { email });
 export const verifyOtp = async (email, code) => (await api.post('/auth/otp/verify', { email, code })).data.data.user;
 export const changePassword = async (body) => (await api.post('/auth/change-password', body)).data.data.user;
+export const verifyEmail = async (token) => api.post('/auth/verify-email', { token });

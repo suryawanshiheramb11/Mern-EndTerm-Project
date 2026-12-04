@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
+import Modal from '../../components/Modal.jsx';
 import { SkeletonKpis, SkeletonTable } from '../../components/Skeleton.jsx';
 import useDebounced from '../../hooks/useDebounced.js';
 import { formatPaise } from '../../lib/format.js';
@@ -34,13 +35,24 @@ export default function PlatformPage() {
   const extend = useMutation({ mutationFn: ({ id, days }) => extendOwner(id, days), onSuccess: refresh });
   const status = useMutation({ mutationFn: ({ id, next }) => setOwnerStatus(id, next), onSuccess: refresh });
 
-  const onExtend = (o) => {
-    const days = Number(window.prompt(`Give ${o.name} how many extra days of access?`, '30'));
-    if (Number.isInteger(days) && days > 0) extend.mutate({ id: o.id, days });
-  };
-  const onStatus = (o) => {
-    const next = o.status === 'suspended' ? 'active' : 'suspended';
-    if (window.confirm(`${next === 'suspended' ? 'Suspend' : 'Re-activate'} ${o.name}? ${next === 'suspended' ? 'They and their staff will be signed out.' : ''}`)) status.mutate({ id: o.id, next });
+  // One in-app dialog for both owner actions: { kind: 'extend' | 'status', owner }.
+  const [dialog, setDialog] = useState(null);
+  const [days, setDays] = useState('30');
+  const onExtend = (o) => { setDays('30'); setDialog({ kind: 'extend', owner: o }); };
+  const onStatus = (o) => setDialog({ kind: 'status', owner: o });
+  const closeDialog = () => setDialog(null);
+  const nextStatus = dialog?.owner.status === 'suspended' ? 'active' : 'suspended';
+  const daysValue = Number(days);
+  const daysOk = Number.isInteger(daysValue) && daysValue > 0 && daysValue <= 3650;
+  const confirmDialog = (e) => {
+    e.preventDefault();
+    if (dialog.kind === 'extend') {
+      if (!daysOk) return;
+      extend.mutate({ id: dialog.owner.id, days: daysValue });
+    } else {
+      status.mutate({ id: dialog.owner.id, next: nextStatus });
+    }
+    closeDialog();
   };
 
   const o = overview.data;
@@ -123,6 +135,36 @@ export default function PlatformPage() {
           </ul>
         )}
       </section>
+      {dialog && (
+        <Modal title={dialog.kind === 'extend' ? 'Extend access' : `${nextStatus === 'suspended' ? 'Suspend' : 'Re-activate'} owner`} onClose={closeDialog}>
+          <form onSubmit={confirmDialog} className="space-y-4">
+            <p className="text-sm text-slate-600">
+              <span className="font-medium text-slate-800">{dialog.owner.name}</span>
+              <span className="block text-xs text-slate-500">{dialog.owner.email}</span>
+            </p>
+            {dialog.kind === 'extend' ? (
+              <div>
+                <label htmlFor="extend-days" className="mb-1 block text-sm font-medium text-slate-700">Extra days of access</label>
+                <input id="extend-days" type="number" min="1" max="3650" step="1" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
+                <div className="mt-2 flex gap-2">
+                  {[7, 30, 90, 365].map((d) => (
+                    <button key={d} type="button" onClick={() => setDays(String(d))} className="rounded-full border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50">{d} days</button>
+                  ))}
+                </div>
+                {!daysOk && <p className="mt-2 text-xs text-red-600">Enter a whole number of days between 1 and 3650.</p>}
+              </div>
+            ) : (
+              <p className="text-sm text-slate-600">{nextStatus === 'suspended' ? 'They and their staff will be signed out and cannot sign in until you re-activate them.' : 'They and their staff will be able to sign in again.'}</p>
+            )}
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={closeDialog} className="min-h-[40px] rounded-md border border-slate-300 px-4 text-sm font-medium hover:bg-slate-50">Cancel</button>
+              <button type="submit" disabled={dialog.kind === 'extend' && !daysOk} className={`min-h-[40px] rounded-md px-4 text-sm font-semibold text-white disabled:opacity-50 ${dialog.kind === 'status' && nextStatus === 'suspended' ? 'bg-red-600 hover:bg-red-700' : 'bg-accent hover:bg-accent-hover'}`}>
+                {dialog.kind === 'extend' ? 'Extend access' : nextStatus === 'suspended' ? 'Suspend' : 'Re-activate'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 }

@@ -64,6 +64,7 @@ function AddModal({ propertyId, onClose, onDone }) {
 }
 
 function Lead({ e, onChange }) {
+  const { user } = useAuth();
   const [note, setNote] = useState('');
   const [open, setOpen] = useState(false);
   const act = useMutation({ mutationFn: (body) => updateEnquiry(e.id, body), onSuccess: onChange });
@@ -104,7 +105,7 @@ function Lead({ e, onChange }) {
         </div>
       )}
       {e.status === 'lost' && e.lostReason && <p className="text-xs text-slate-500">Reason: {e.lostReason}</p>}
-      {e.status === 'converted' && e.resident && <Link to={`/${window.location.pathname.split('/')[1]}/residents/${e.resident}`} className="text-sm font-semibold text-accent-ink hover:underline">Open resident</Link>}
+      {e.status === 'converted' && e.resident && <Link to={`${ROLE_HOME[user.role]}/residents/${e.resident}`} className="text-sm font-semibold text-accent-ink hover:underline">Open resident</Link>}
       <ErrorBanner error={act.error ?? convert.error} />
 
       <div>

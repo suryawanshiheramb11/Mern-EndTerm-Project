@@ -53,7 +53,7 @@ describe('notify()', () => {
   it('sends the email once, only for newly created rows, with the delivery state recorded', async () => {
     const ctx = await setup();
     await pay(ctx.owner, ctx, 100000);
-    const mails = outbox.filter((m) => m.to === ctx.resident.email);
+    const mails = outbox.filter((m) => m.to === ctx.resident.email && m.subject === 'Payment received');
     expect(mails).toHaveLength(1);
     expect(mails[0]).toMatchObject({ subject: 'Payment received' });
     expect(mails[0].text).toContain('receipt');
@@ -66,7 +66,7 @@ describe('notify()', () => {
     await pay(ctx.owner, ctx, 50000, { idempotencyKey: key });
     await pay(ctx.owner, ctx, 50000, { idempotencyKey: key }); // replay: same payment, no new notification
     expect(await Notification.countDocuments({ type: 'payment_recorded' })).toBe(2);
-    expect(outbox.filter((m) => m.to === ctx.resident.email)).toHaveLength(2);
+    expect(outbox.filter((m) => m.to === ctx.resident.email && m.subject === 'Payment received')).toHaveLength(2);
   });
 
   it('rejects unknown events without throwing, and never breaks the caller', async () => {

@@ -8,6 +8,7 @@ import { REFRESH_TTL_MS } from '../utils/cookies.js';
 import { LoginOtp } from '../models/LoginOtp.js';
 import { generateToken, hashToken, safeEqual, signAccessToken } from '../utils/tokens.js';
 import { sendEmail } from './emailTransport.js';
+import { assertDeliverableEmail } from '../utils/emailCheck.js';
 import crypto from 'node:crypto';
 
 const MAX_FAILED_LOGINS = 10;
@@ -21,9 +22,24 @@ const RESET_TTL_MS = 60 * 60 * 1000;
 // Compared against when the email is unknown so response time doesn't reveal account existence.
 const dummyHash = bcrypt.hash('stayos-dummy-password', 12);
 
-// No email provider yet: surface raw tokens in the console outside production.
-export const deliverToken = (kind, email, token) => {
+// Link emails for the token kinds that have no mail of their own (invites and sign-in codes email themselves).
+const LINK_MAILS = {
+  'email verification': { path: '/verify-email', subject: 'Verify your StayOS email', intro: 'Confirm your email address to finish setting up your StayOS account. The link works for 24 hours.' },
+  'password reset': { path: '/reset-password', subject: 'Reset your StayOS password', intro: 'Use this link to set a new password. It works for 1 hour. If you did not ask for it, ignore this email.' },
+  'student invite': { path: '/reset-password', subject: 'Your StayOS account is ready', intro: 'Your hostel has set up a StayOS account for you. Set your password to sign in.' },
+};
+
+// Emails the link when this kind has one; never throws, so a mail outage cannot break the request.
+// Callers await it: on serverless hosts, work still running after the response is cut off.
+export const deliverToken = async (kind, email, token) => {
   if (!env.isProd) logger.info(`[dev] ${kind} token for ${email}: ${token}`);
+  const mail = LINK_MAILS[kind];
+  if (!mail) return;
+  try {
+    await sendEmail({ to: email, subject: mail.subject, text: `${mail.intro}\n\n${env.CLIENT_URL}${mail.path}?token=${token}` });
+  } catch (err) {
+    logger.error(`${kind} email failed`, err.message);
+  }
 };
 
 /**
@@ -71,6 +87,7 @@ const revokeAllSessions = (userId) =>
 
 export const register = async ({ name, email, password, role }, meta) => {
   if (role !== 'owner') throw ApiError.forbidden('Only owners can self-register; other roles must be invited');
+  await assertDeliverableEmail(email);
   if (await User.exists({ email })) throw ApiError.conflict('Email is already registered');
 
   const verificationToken = generateToken();
@@ -84,7 +101,7 @@ export const register = async ({ name, email, password, role }, meta) => {
   user.password = password;
   await user.save();
 
-  deliverToken('email verification', email, verificationToken);
+  await deliverToken('email verification', email, verificationToken);
   return { user, tokens: await issueSession(user, meta) };
 };
 
@@ -147,7 +164,7 @@ export const forgotPassword = async (email) => {
   user.passwordResetToken = hashToken(token);
   user.passwordResetExpires = new Date(Date.now() + RESET_TTL_MS);
   await user.save();
-  deliverToken('password reset', email, token);
+  await deliverToken('password reset', email, token);
 };
 
 export const resetPassword = async ({ token, password }) => {

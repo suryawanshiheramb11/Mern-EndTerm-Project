@@ -45,6 +45,11 @@ export default function PropertiesPage() {
               {p.address.line1}, {p.address.city}, {p.address.state} {p.address.pincode}
             </p>
             {p.facilities.length > 0 && <p className="mt-2 text-xs text-slate-500">{p.facilities.join(' · ')}</p>}
+            {p.ownerInfo && (
+              <p className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
+                Owner: <span className="font-medium text-slate-700">{p.ownerInfo.name}</span> · {p.ownerInfo.email}
+              </p>
+            )}
           </Link>
         ))}
       </div>

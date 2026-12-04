@@ -121,7 +121,7 @@ export const inviteResident = async (resident) => {
     throw ApiError.conflict('Resident has already been invited');
   }
 
-  deliverToken('student invite', account.email, token);
+  await deliverToken('student invite', account.email, token);
   return { resident: linked, user: account, token };
 };
 

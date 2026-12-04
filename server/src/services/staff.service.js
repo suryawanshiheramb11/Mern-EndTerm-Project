@@ -42,7 +42,7 @@ export const inviteStaff = async (owner, propertyId, { email, name, role, permis
 
   await writeAudit({ user: owner, action: 'staff.invite', entityType: 'User', entityId: user._id, property: propertyId, after: { email, role, permissions: granted } });
 
-  deliverToken('staff invite', email, token);
+  await deliverToken('staff invite', email, token);
   try {
     await sendEmail({ to: email, subject: 'You have been invited to StayOS', text: `${owner.name} invited you as ${role}.\nSet your password: ${env.CLIENT_URL}/reset-password?token=${token}` });
   } catch (err) {

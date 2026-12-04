@@ -13,3 +13,6 @@ coverage/
 .env*
 !.env.example
 
+
+# demo videos, recordings and their working files
+recording/

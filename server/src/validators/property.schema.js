@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidPhone } from '../utils/phone.js';
 import { PROPERTY_TYPES } from '../models/Property.js';
 import { isValidGstin } from '../utils/gst.js';
 import { nonEmpty, pagination } from './common.js';
@@ -25,7 +26,8 @@ const contact = z
     phone: z
       .string()
       .trim()
-      .regex(/^[0-9+\-\s()]{7,20}$/, 'Invalid phone number'),
+      .regex(/^[0-9+\-\s()]{7,20}$/, 'Invalid phone number')
+      .refine(isValidPhone, 'Enter a valid phone number'),
     email: z.string().trim().toLowerCase().email().max(254).optional(),
   })
   .strict();

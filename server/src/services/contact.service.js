@@ -1,5 +1,6 @@
 import { env } from '../config/env.js';
 import { ContactMessage } from '../models/ContactMessage.js';
+import { assertDeliverableEmail } from '../utils/emailCheck.js';
 import { logger } from '../utils/logger.js';
 import { sendEmail } from './emailTransport.js';
 
@@ -7,6 +8,7 @@ const TOPIC = { demo: 'Book a demo', pricing: 'Pricing', support: 'Support', oth
 
 /** Saves the message first (so it is never lost), then emails it to the owner of the platform. */
 export const submitContact = async (input) => {
+  await assertDeliverableEmail(input.email);
   const message = await ContactMessage.create(input);
   try {
     await sendEmail({

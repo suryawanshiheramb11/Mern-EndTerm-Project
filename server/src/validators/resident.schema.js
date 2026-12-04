@@ -1,12 +1,14 @@
 import { z } from 'zod';
 import { BLOOD_GROUPS, GENDERS, ID_VERIFICATION_STATUSES, RESIDENT_STATUSES } from '../models/Resident.js';
 import { isValidGstin } from '../utils/gst.js';
+import { isValidPhone } from '../utils/phone.js';
 import { nonEmpty, objectId, pagination } from './common.js';
 
 const phone = z
   .string()
   .trim()
-  .regex(/^[0-9+\-\s()]{7,20}$/, 'Invalid phone number');
+  .regex(/^[0-9+\-\s()]{7,20}$/, 'Invalid phone number')
+  .refine(isValidPhone, 'Enter a valid phone number, e.g. 98765 43210 or +1 415 555 2671');
 
 const emergencyContact = z
   .object({ name: z.string().trim().min(1).max(100), phone })

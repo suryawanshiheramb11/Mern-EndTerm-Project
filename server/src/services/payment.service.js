@@ -4,14 +4,15 @@ import { Payment } from '../models/Payment.js';
 import { Property } from '../models/Property.js';
 import { RentCharge } from '../models/RentCharge.js';
 import { Resident } from '../models/Resident.js';
+import { Stay } from '../models/Stay.js';
 import { PERMISSIONS } from '../config/permissions.js';
 import { runAtomic } from '../config/transactions.js';
 import { ApiError } from '../utils/ApiError.js';
-import { addDays, businessToday } from '../utils/dates.js';
+import { addDays, businessToday, periodKeyOfInstant } from '../utils/dates.js';
 import { fifoCompare, isPastGrace, outstandingOf } from '../utils/billing.js';
 import { isPaise } from '../utils/money.js';
 import { pageMeta, paginate } from '../utils/pagination.js';
-import { graceDaysFor, refreshChargeStatus } from './charge.service.js';
+import { generateForStay, graceDaysFor, refreshChargeStatus } from './charge.service.js';
 import { nextSeq } from './counter.service.js';
 import { getResidentBalance } from './balance.service.js';
 import { reconcileOverdue } from './reconcile.service.js';
@@ -234,6 +235,21 @@ export const recordPayment = async (input) => {
   const property = await Property.findById(propertyId).lean();
   if (!property) throw ApiError.notFound('Property not found');
   const ctx = { property, today: businessToday(), graceDays: graceDaysFor(property), key };
+
+  // Charges are created on demand, not by a scheduler, so make sure this month's exists first. Otherwise the money
+  // has nothing to land on, becomes an advance, and the dashboard shows no rent collected.
+  // Only when nothing is open for this resident and nothing is billed for this month or later; otherwise the payment
+  // goes to the charges that already exist.
+  const alreadyBilled = !allocations?.length && (await RentCharge.exists({
+    resident: residentId,
+    $or: [{ status: { $nin: ['paid', 'waived'] } }, { periodKey: { $gte: periodKeyOfInstant(ctx.today) } }],
+  }));
+  if (!allocations?.length && !alreadyBilled) {
+    const stay = await Stay.findOne({ resident: residentId, property: propertyId, status: 'active' }, { _id: 1 }).lean();
+    if (stay) {
+      await generateForStay({ stayId: stay._id, periodKey: periodKeyOfInstant(ctx.today), today: ctx.today, property }).catch(() => {}); // a skip (reservation, already billed) is fine
+    }
+  }
 
   let payment;
   for (let attempt = 1; ; attempt += 1) {

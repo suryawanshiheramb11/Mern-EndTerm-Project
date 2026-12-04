@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidPhone } from '../utils/phone.js';
 import { LEAVE_STATUSES, LEAVE_TYPES } from '../models/LeaveRequest.js';
 import { objectId, pagination } from './common.js';
 
@@ -11,7 +12,7 @@ export const createLeaveSchema = z
     toAt: instant,
     reason: z.string().trim().min(3, 'Please give a reason').max(500),
     destination: z.string().trim().max(200).optional(),
-    contactPhone: z.string().trim().regex(/^[0-9+\-\s()]{7,20}$/, 'Invalid phone number').optional(),
+    contactPhone: z.string().trim().regex(/^[0-9+\-\s()]{7,20}$/, 'Invalid phone number').refine(isValidPhone, 'Enter a valid phone number').optional(),
   })
   .strict();
 

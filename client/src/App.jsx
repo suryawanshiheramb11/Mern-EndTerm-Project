@@ -35,6 +35,7 @@ const DashboardPage = lazy(() => import('./pages/dashboard/DashboardPage.jsx'));
 const ReportsPage = lazy(() => import('./pages/reports/ReportsPage.jsx'));
 const ExpensesPage = lazy(() => import('./pages/expenses/ExpensesPage.jsx'));
 const ResetPassword = lazy(() => import('./pages/auth/ResetPassword.jsx'));
+const VerifyEmail = lazy(() => import('./pages/auth/VerifyEmail.jsx'));
 import AppShell from './layouts/AppShell.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import RequirePermission from './components/RequirePermission.jsx';
@@ -58,6 +59,7 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/enquire/:propertyId" element={<PublicEnquiry />} />

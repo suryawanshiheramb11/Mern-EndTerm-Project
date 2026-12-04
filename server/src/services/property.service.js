@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Property } from '../models/Property.js';
+import { User } from '../models/User.js';
 import { Room } from '../models/Room.js';
 import { Bed, BED_STATUSES } from '../models/Bed.js';
 import { Stay } from '../models/Stay.js';
@@ -27,6 +28,12 @@ export const listProperties = async (user, query) => {
     Property.find(filter).sort({ createdAt: -1 }).skip(paginate(query).skip).limit(query.limit).lean(),
     Property.countDocuments(filter),
   ]);
+  // The platform admin sees every owner's properties, so each one says whose it is.
+  if (user.role === 'superadmin' && items.length) {
+    const owners = await User.find({ _id: { $in: items.map((p) => p.owner) } }).select('name email').lean();
+    const byId = new Map(owners.map((o) => [String(o._id), { name: o.name, email: o.email }]));
+    for (const p of items) p.ownerInfo = byId.get(String(p.owner)) ?? null;
+  }
   return { items, pagination: pageMeta(query, total) };
 };
 

@@ -1,6 +1,6 @@
 import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
 import ResidentModal from '../../components/residents/ResidentModal.jsx';
@@ -13,6 +13,7 @@ import { listResidents } from '../../services/residents.js';
 
 export default function ResidentsPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [filters, setFilters] = useState({ propertyId: '', status: 'active', q: '' });
   const [creating, setCreating] = useState(false);
   const q = useDebounced(filters.q);
@@ -79,9 +80,20 @@ export default function ResidentsPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {residents.data.items.map((r) => (
-                  <tr key={r.id}>
+                  <tr
+                    key={r.id}
+                    tabIndex={0}
+                    onClick={() => navigate(`${ROLE_HOME[user.role]}/residents/${r.id}`)}
+                    onKeyDown={(e) => {
+                      if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        navigate(`${ROLE_HOME[user.role]}/residents/${r.id}`);
+                      }
+                    }}
+                    className="cursor-pointer hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                  >
                     <td className="px-4 py-2 font-medium">
-                      <Link to={`${ROLE_HOME[user.role]}/residents/${r.id}`} className="hover:underline">
+                      <Link to={`${ROLE_HOME[user.role]}/residents/${r.id}`} onClick={(e) => e.stopPropagation()} className="hover:underline">
                         {r.fullName}
                       </Link>
                       {r.status === 'former' && <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-500">Former</span>}

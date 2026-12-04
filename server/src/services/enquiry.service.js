@@ -1,3 +1,4 @@
+import { assertDeliverableEmail } from '../utils/emailCheck.js';
 import { PERMISSIONS } from '../config/permissions.js';
 import { Bed } from '../models/Bed.js';
 import { Enquiry } from '../models/Enquiry.js';
@@ -90,6 +91,7 @@ const create = async (property, input, { source, createdBy } = {}) => {
 };
 
 export const submitPublic = async (propertyId, input) => {
+  await assertDeliverableEmail(input.email);
   const property = await listed(propertyId);
   await create(property._id, input, { source: 'website' });
 };

@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { ENQUIRY_INTERESTS, ENQUIRY_SOURCES, ENQUIRY_STATUSES } from '../models/Enquiry.js';
+import { isValidPhone } from '../utils/phone.js';
 import { dateOnly, objectId, pagination } from './common.js';
 
-const phone = z.string().trim().regex(/^[0-9+\-\s()]{7,20}$/, 'Enter a valid phone number');
+const phone = z.string().trim().regex(/^[0-9+\-\s()]{7,20}$/, 'Enter a valid phone number').refine(isValidPhone, 'Enter a valid phone number, e.g. 98765 43210 or +1 415 555 2671');
 const base = {
   name: z.string().trim().min(2, 'Please enter your name').max(100),
   phone,
