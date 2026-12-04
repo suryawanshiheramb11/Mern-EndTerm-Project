@@ -60,4 +60,41 @@ describe('first payment with no charge yet', () => {
     const charge = await RentCharge.findOne({ resident: ctx.resident.id }).lean();
     expect(charge).toMatchObject({ periodKey: currentPeriod(), paidPaise: RENT / 2, status: 'partial' });
   });
+
+  it('previews the month\'s rent being created before the payment is saved', async () => {
+    const ctx = await world();
+    const preview = await pay(ctx.owner, ctx, RENT, { dryRun: true });
+    expect(preview.status).toBe(200);
+    expect(preview.body.data).toMatchObject({ dryRun: true, advancePaise: 0, currentOutstandingPaise: RENT, projectedOutstandingPaise: 0 });
+    expect(preview.body.data.allocations[0]).toMatchObject({ periodKey: currentPeriod(), amountPaise: RENT });
+    expect(await RentCharge.countDocuments({})).toBe(0); // a preview writes nothing
+  });
+
+  it('a full month paid in cash at the start of the month shows as rent paid', async () => {
+    const ctx = await world();
+    const res = await pay(ctx.owner, ctx, RENT, { method: 'cash' });
+    expect(res.status).toBe(201);
+    expect(await RentCharge.findOne({ resident: ctx.resident.id }).lean()).toMatchObject({ paidPaise: RENT, status: 'paid' });
+  });
+});
+
+describe('monthly charges without anyone pressing the button', () => {
+  it('the daily job creates this month\'s charge for every active stay, once', async () => {
+    const { runChargeGeneration } = await import('../src/jobs/chargeGeneration.js');
+    const ctx = await world();
+    expect(await RentCharge.countDocuments({})).toBe(0);
+    expect(await runChargeGeneration()).toMatchObject({ periodKey: currentPeriod(), created: 1 });
+    expect(await RentCharge.countDocuments({ resident: ctx.resident.id })).toBe(1);
+    expect(await runChargeGeneration()).toMatchObject({ created: 0 }); // running again changes nothing
+    // and a cash payment now lands straight on that charge
+    expect((await pay(ctx.owner, ctx, RENT, { method: 'cash' })).status).toBe(201);
+    expect(await RentCharge.findOne({ resident: ctx.resident.id }).lean()).toMatchObject({ status: 'paid' });
+  });
+
+  it('the scheduler endpoint refuses callers without the secret', async () => {
+    const { default: request } = await import('supertest');
+    const { default: app } = await import('../src/app.js');
+    const res = await request(app).get('/api/cron/daily');
+    expect([401, 503]).toContain(res.status); // 503 when CRON_SECRET is unset, 401 when set and wrong
+  });
 });

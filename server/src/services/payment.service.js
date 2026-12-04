@@ -123,6 +123,26 @@ export const planAllocations = async ({ propertyId, residentId, amountPaise, all
   return { lines, advancePaise: remaining };
 };
 
+/**
+ * Rent is collected at the start of the month, often before any charge exists. So recording a payment first makes sure the
+ * resident's charge for this month exists; otherwise the money would have nothing to land on, be held as an advance, and
+ * show as no rent collected. Only when nothing is open for the resident and nothing is billed for this month or later,
+ * so existing charges (and the over-payment guard) behave as before. With `dryRun` nothing is written and the charge
+ * that would be created is returned for the preview.
+ */
+const ensureMonthCharge = async ({ propertyId, residentId, property, today, dryRun = false }) => {
+  const periodKey = periodKeyOfInstant(today);
+  const alreadyBilled = await RentCharge.exists({
+    resident: residentId,
+    $or: [{ status: { $nin: ['paid', 'waived'] } }, { periodKey: { $gte: periodKey } }],
+  });
+  if (alreadyBilled) return null;
+  const stay = await Stay.findOne({ resident: residentId, property: propertyId, status: 'active' }, { _id: 1 }).lean();
+  if (!stay) return null;
+  const result = await generateForStay({ stayId: stay._id, periodKey, today, property, dryRun }).catch(() => null); // a skip (reservation, already billed) is fine
+  return dryRun ? (result?.charge ?? null) : null;
+};
+
 /* ---------------- recording ---------------- */
 
 const findByKey = (propertyId, key) => Payment.findOne({ property: propertyId, idempotencyKey: key }).lean();
@@ -236,20 +256,7 @@ export const recordPayment = async (input) => {
   if (!property) throw ApiError.notFound('Property not found');
   const ctx = { property, today: businessToday(), graceDays: graceDaysFor(property), key };
 
-  // Charges are created on demand, not by a scheduler, so make sure this month's exists first. Otherwise the money
-  // has nothing to land on, becomes an advance, and the dashboard shows no rent collected.
-  // Only when nothing is open for this resident and nothing is billed for this month or later; otherwise the payment
-  // goes to the charges that already exist.
-  const alreadyBilled = !allocations?.length && (await RentCharge.exists({
-    resident: residentId,
-    $or: [{ status: { $nin: ['paid', 'waived'] } }, { periodKey: { $gte: periodKeyOfInstant(ctx.today) } }],
-  }));
-  if (!allocations?.length && !alreadyBilled) {
-    const stay = await Stay.findOne({ resident: residentId, property: propertyId, status: 'active' }, { _id: 1 }).lean();
-    if (stay) {
-      await generateForStay({ stayId: stay._id, periodKey: periodKeyOfInstant(ctx.today), today: ctx.today, property }).catch(() => {}); // a skip (reservation, already billed) is fine
-    }
-  }
+  if (!allocations?.length) await ensureMonthCharge({ propertyId, residentId, property, today: ctx.today });
 
   let payment;
   for (let attempt = 1; ; attempt += 1) {
@@ -292,7 +299,12 @@ export const recordPaymentAs = async (user, input) => {
   if (input.dryRun) {
     const property = await Property.findById(input.propertyId).lean();
     const today = businessToday();
-    const plan = await planAllocations({ ...input, today, graceDays: graceDaysFor(property) });
+    const draft = input.allocations?.length ? null : await ensureMonthCharge({ propertyId: input.propertyId, residentId: input.residentId, property, today, dryRun: true });
+    // No charge yet this month: preview the one that will be created, so the screen says what the payment will do.
+    const plan = draft
+      ? { lines: [{ charge: { ...draft, _id: 'new', paidPaise: 0 }, amountPaise: Math.min(input.amountPaise, draft.netDuePaise) }], advancePaise: Math.max(input.amountPaise - draft.netDuePaise, 0) }
+      : await planAllocations({ ...input, today, graceDays: graceDaysFor(property) });
+    if (draft && plan.advancePaise > 0 && !input.allowAdvance) throw fieldError('amountPaise', `Payment exceeds the outstanding balance by ${plan.advancePaise} paise`);
     const before = await getResidentBalance(resident._id, { today });
     const applied = plan.lines.reduce((sum, l) => sum + l.amountPaise, 0);
     return {
@@ -308,8 +320,8 @@ export const recordPaymentAs = async (user, input) => {
         };
       }),
       advancePaise: plan.advancePaise,
-      currentOutstandingPaise: before.outstandingPaise,
-      projectedOutstandingPaise: before.outstandingPaise - applied,
+      currentOutstandingPaise: before.outstandingPaise + (draft?.netDuePaise ?? 0),
+      projectedOutstandingPaise: before.outstandingPaise + (draft?.netDuePaise ?? 0) - applied,
     };
   }
   return recordPayment({ ...input, receivedBy: user._id });

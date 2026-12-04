@@ -41,7 +41,11 @@ export default function InvitePanel({ resident, canInvite, initial }) {
   return (
     <div className="space-y-2 text-sm">
       <ErrorBanner error={error} />
-      {link ? (
+      {invite?.linked ? (
+        <p className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-emerald-800">
+          {resident.fullName} already has a StayOS account, so this stay is linked to it. They were emailed, and will see it under <strong>Resident view</strong> when they sign in with their usual login.
+        </p>
+      ) : link ? (
         <div className="rounded-md border border-amber-200 bg-amber-50 p-3">
           <p className="font-medium text-amber-900">Invite created{resident.email ? ` and emailed to ${resident.email}` : ''}</p>
           <p className="mt-1 break-all font-mono text-xs text-amber-900">{link}</p>
@@ -55,7 +59,7 @@ export default function InvitePanel({ resident, canInvite, initial }) {
       ) : invite ? (
         <p className="text-emerald-700">Invite sent to {resident.email}.</p>
       ) : resident.userId ? (
-        <p className="text-emerald-700">Account created — the student has been invited.</p>
+        <p className="text-emerald-700">Linked to a StayOS account.</p>
       ) : canInvite && resident.email ? (
         <button type="button" disabled={busy} onClick={send} className="rounded-md border border-slate-300 px-3 py-1.5 font-medium hover:bg-slate-50 disabled:opacity-60">
           {busy ? 'Inviting…' : 'Invite to create an account'}

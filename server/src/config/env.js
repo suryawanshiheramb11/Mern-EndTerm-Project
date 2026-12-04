@@ -80,6 +80,8 @@ export const env = Object.freeze({
   // One-time sign-in codes are emailed; in production that needs a real mail server (SMTP_URL).
   OTP_ENABLED: Boolean(process.env.SMTP_URL) || process.env.NODE_ENV !== 'production',
   ENABLE_CRON: process.env.ENABLE_CRON === 'true',
+  // Shared secret for the hosted scheduler (Vercel Cron sends it as a Bearer token). Without it /api/cron/daily answers 503.
+  CRON_SECRET: process.env.CRON_SECRET,
   isProd: process.env.NODE_ENV === 'production',
   isDev: (process.env.NODE_ENV ?? 'development') === 'development',
   isTest: process.env.NODE_ENV === 'test',

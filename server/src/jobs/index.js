@@ -1,11 +1,14 @@
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
+import { runChargeGeneration } from './chargeGeneration.js';
 import { runOverdueReconcile } from './overdueReconcile.js';
 import { runRentReminders } from './rentReminders.js';
 import { runUpcomingEvents } from './upcomingEvents.js';
 
 export const JOBS = Object.freeze({
+  // First, so rent due and overdue checks below see this month's charges.
+  chargeGeneration: runChargeGeneration,
   rentReminders: runRentReminders,
   overdueReconcile: runOverdueReconcile,
   upcomingEvents: runUpcomingEvents,
@@ -42,6 +45,20 @@ const msUntilNextRun = (now = new Date()) => {
  * needed; to move to node-cron or an external scheduler, call runJob(name) from that instead.
  * Any number of instances may enable it: claimRun makes each job run once per day.
  */
+/** Runs every daily job once for today (each is claimed, so a retried call cannot send reminders twice). */
+export const runDailyJobs = async () => {
+  const results = {};
+  for (const name of Object.keys(JOBS)) {
+    try {
+      results[name] = (await claimRun(name)) ? await runJob(name) : 'already ran today';
+    } catch (err) {
+      logger.error(`Job ${name} failed`, err);
+      results[name] = `failed: ${err.message}`;
+    }
+  }
+  return results;
+};
+
 export const startScheduler = () => {
   if (!env.ENABLE_CRON) return null;
   let timer;

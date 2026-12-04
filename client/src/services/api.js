@@ -8,6 +8,24 @@ export const api = axios.create({
 
 const SESSION_ENDPOINTS = /\/auth\/(login|register|refresh|logout|google|change-password|otp\/(request|verify))$/;
 
+// A login that is also a resident elsewhere can switch to its resident view; the choice lives for this tab only.
+export const VIEW_KEY = 'stayos.view';
+export const readView = () => {
+  try {
+    return sessionStorage.getItem(VIEW_KEY);
+  } catch {
+    return null;
+  }
+};
+export const writeView = (view) => {
+  try {
+    if (view) sessionStorage.setItem(VIEW_KEY, view);
+    else sessionStorage.removeItem(VIEW_KEY);
+  } catch {
+    /* storage blocked: the switch just won't persist across reloads */
+  }
+};
+
 const readCookie = (name) =>
   document.cookie
     .split('; ')
@@ -18,6 +36,7 @@ const readCookie = (name) =>
 api.interceptors.request.use((config) => {
   const csrf = readCookie('csrfToken');
   if (csrf) config.headers['X-CSRF-Token'] = csrf;
+  if (readView() === 'student') config.headers['X-Act-As'] = 'student';
   return config;
 });
 

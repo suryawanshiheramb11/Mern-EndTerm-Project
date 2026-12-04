@@ -15,7 +15,7 @@ export const create = asyncHandler(async (req, res) => {
   const result = await stayService.createStay(req.user, req.body);
   const body = outcome(result);
   if (result.invite) {
-    body.invite = { user: result.invite.user.toSafeJSON(), inviteToken: result.invite.token };
+    body.invite = { user: result.invite.user.toSafeJSON(), inviteToken: result.invite.token, linked: Boolean(result.invite.linked) };
   }
   if (result.inviteError) body.inviteError = result.inviteError;
   ApiResponse.created(res, body, req.body.action === 'reserve' ? 'Bed reserved' : 'Checked in');

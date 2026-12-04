@@ -36,20 +36,21 @@ export const update = asyncHandler(async (req, res) => {
 
 // The inviting staff member gets the link back so they can also send it by phone (WhatsApp/SMS).
 export const invite = asyncHandler(async (req, res) => {
-  const { resident, user, token } = await residentService.inviteResidentById(req.user, req.params.id);
+  const { resident, user, token, linked } = await residentService.inviteResidentById(req.user, req.params.id);
   ApiResponse.created(
     res,
-    { resident: serializeResident(resident, {}, req.user), user: user.toSafeJSON(), inviteToken: token },
-    'Invite created',
+    { resident: serializeResident(resident, {}, req.user), user: user.toSafeJSON(), inviteToken: token, linked: Boolean(linked) },
+    linked ? 'Linked to their existing account' : 'Invite created',
   );
 });
 
 // Returned once, in the body only.
 export const credentials = asyncHandler(async (req, res) => {
-  const { resident, user, temporaryPassword, created } = await residentService.setResidentCredentials(req.user, req.params.id, req.body);
+  const { resident, user, temporaryPassword, created, linked } = await residentService.setResidentCredentials(req.user, req.params.id, req.body);
   res.set('Cache-Control', 'no-store');
-  const body = { resident: serializeResident(resident, {}, req.user), user: user.toSafeJSON(), temporaryPassword };
-  if (created) ApiResponse.created(res, body, 'Login created');
+  const body = { resident: serializeResident(resident, {}, req.user), user: user.toSafeJSON(), temporaryPassword, linked: Boolean(linked) };
+  if (linked) ApiResponse.created(res, body, 'Linked to their existing account');
+  else if (created) ApiResponse.created(res, body, 'Login created');
   else ApiResponse.send(res, body, 'Password reset');
 });
 

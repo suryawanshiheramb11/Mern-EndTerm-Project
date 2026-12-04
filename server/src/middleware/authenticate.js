@@ -4,6 +4,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { ACCESS_COOKIE } from '../utils/cookies.js';
 import { verifyAccessToken } from '../utils/tokens.js';
 import { User } from '../models/User.js';
+import { Resident } from '../models/Resident.js';
 import { isPlanExpired } from '../services/billing.service.js';
 
 const extractToken = (req) => {
@@ -38,13 +39,28 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
     throw err;
   }
 
-  if (!READ_ONLY.has(req.method) && !OPEN_WHEN_EXPIRED.some((re) => re.test(req.baseUrl + req.path)) && (await isPlanExpired(user))) {
+  // One login can be an owner (or warden...) and also a resident at someone else's property. With `X-Act-As: student` the
+  // request runs as that resident: student permissions and student data scope only, so it can only ever narrow access.
+  let effective = user;
+  if (req.get('x-act-as') === 'student' && user.role !== 'student') {
+    if (!(await Resident.exists({ userId: user._id }))) throw ApiError.forbidden('This account is not a resident anywhere');
+    effective = new User(user.toObject());
+    effective.isNew = false;
+    effective.role = 'student';
+    // The copy is for reading and for resident actions only; it must never write the changed role back.
+    effective.save = async () => { throw ApiError.forbidden('Switch back to your main view to change account settings'); };
+    if (/^\/api\/auth\//.test(req.baseUrl + req.path) && !/^\/api\/auth\/me$/.test(req.baseUrl + req.path)) throw ApiError.forbidden('Switch back to your main view to change account settings');
+    req.actingAs = 'student';
+    req.realUser = user;
+  }
+
+  if (!req.actingAs && !READ_ONLY.has(req.method) && !OPEN_WHEN_EXPIRED.some((re) => re.test(req.baseUrl + req.path)) && (await isPlanExpired(user))) {
     const err = new ApiError(402, 'Your free trial has ended. Subscribe to keep adding and changing data.');
     err.code = 'PLAN_EXPIRED';
     throw err;
   }
 
-  req.user = user;
+  req.user = effective;
   next();
 });
 

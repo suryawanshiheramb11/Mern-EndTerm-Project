@@ -15,6 +15,7 @@ import enquiryRoutes, { publicRouter } from './enquiry.routes.js';
 import leaveRoutes from './leave.routes.js';
 import billingRoutes from './billing.routes.js';
 import webhookRoutes from './webhook.routes.js';
+import cronRoutes from './cron.routes.js';
 
 const router = Router();
 
@@ -35,5 +36,6 @@ router.use('/leaves', leaveRoutes);
 router.use('/enquiries', enquiryRoutes);
 router.use('/public', publicRouter);
 router.use('/webhooks', webhookRoutes);
+router.use('/cron', cronRoutes);
 
 export default router;

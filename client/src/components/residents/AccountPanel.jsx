@@ -46,7 +46,13 @@ export default function AccountPanel({ resident, canEdit }) {
           <ErrorBanner error={error} />
           {result ? (
             <>
-              <CredentialsCard email={result.user.email} password={result.temporaryPassword} />
+              {result.linked ? (
+                <p className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+                  {resident.fullName} already has a StayOS account ({result.user.email}). This stay is now linked to it and they were emailed. Their password is unchanged, and the stay shows under <strong>Resident view</strong> when they sign in.
+                </p>
+              ) : (
+                <CredentialsCard email={result.user.email} password={result.temporaryPassword} />
+              )}
               <div className="mt-4 flex justify-end"><button type="button" onClick={close} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-onaccent">Done</button></div>
             </>
           ) : (

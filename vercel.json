@@ -2,7 +2,9 @@
   "installCommand": "npm install --include=dev && npm install --include=dev --prefix server && npm install --include=dev --prefix client",
   "buildCommand": "npm run build --prefix client",
   "outputDirectory": "client/dist",
-  "regions": ["bom1"],
+  "regions": [
+    "bom1"
+  ],
   "functions": {
     "api/index.js": {
       "maxDuration": 30,
@@ -48,6 +50,12 @@
           "value": "camera=(), microphone=(), geolocation=(), payment=(self \"https://checkout.razorpay.com\" \"https://api.razorpay.com\")"
         }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/daily",
+      "schedule": "30 20 * * *"
     }
   ]
 }
