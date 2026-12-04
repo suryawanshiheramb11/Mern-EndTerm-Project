@@ -1,3 +1,4 @@
+import { useDialog } from '../ConfirmDialog.jsx';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,10 +14,11 @@ export default function StaffTab({ propertyId }) {
   const queryClient = useQueryClient();
   const [modal, setModal] = useState(null);
   const [error, setError] = useState(null);
+  const { confirm, dialog } = useDialog();
   const staff = useQuery({ queryKey: ['staff', propertyId], queryFn: () => listStaff(propertyId) });
 
   const revoke = async (member) => {
-    if (!window.confirm(`Remove ${member.name}'s access to this property? Their account is kept.`)) return;
+    if (!(await confirm({ title: `Remove ${member.name}?`, message: "They lose access to this property. Their account is kept.", confirmLabel: 'Remove access', danger: true }))) return;
     setError(null);
     try {
       await revokeStaff(propertyId, member.id);
@@ -66,6 +68,7 @@ export default function StaffTab({ propertyId }) {
       {modal?.type === 'invite' && <InviteStaffModal propertyId={propertyId} onClose={() => setModal(null)} />}
       {modal?.type === 'edit' && <EditStaffModal propertyId={propertyId} member={modal.member} onClose={() => setModal(null)} />}
       {modal?.type === 'announce' && <AnnouncementModal propertyId={propertyId} onClose={() => setModal(null)} />}
+      {dialog}
     </div>
   );
 }

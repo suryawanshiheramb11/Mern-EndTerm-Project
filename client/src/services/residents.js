@@ -14,3 +14,8 @@ export const transferStay = async (id, body) => data(await api.post(`/stays/${id
 export const updateResident = async (id, body) => data(await api.patch(`/residents/${id}`, body)).resident;
 export const setResidentCredentials = async (id, body = {}) => data(await api.post(`/residents/${id}/credentials`, body));
 export const changeResidentEmail = async (id, email) => data(await api.patch(`/residents/${id}/account-email`, { email }));
+
+// The security deposit is a refundable holding, not rent: it has its own "received" record and receipt.
+export const receiveDeposit = async (stayId, body) => data(await api.post(`/stays/${stayId}/deposit/receive`, body));
+export const getDepositReceipt = async (stayId) => data(await api.get(`/stays/${stayId}/deposit-receipt`)).invoice;
+export const getDepositReceiptPdf = async (stayId) => (await api.get(`/stays/${stayId}/deposit-receipt/pdf`, { responseType: 'blob' })).data;

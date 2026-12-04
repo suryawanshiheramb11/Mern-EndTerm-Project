@@ -2,6 +2,8 @@ import { asyncHandler } from '../middleware/asyncHandler.js';
 import { ApiResponse } from '../utils/ApiResponse.js';
 import { serializeBed, serializeStay } from '../utils/serializers.js';
 import * as stayService from '../services/stay.service.js';
+import * as depositService from '../services/deposit.service.js';
+import { renderInvoicePdf } from '../services/invoicePdf.service.js';
 
 const outcome = ({ stay, bed, previousStay, releasedBed }) => ({
   stay: serializeStay(stay),
@@ -31,4 +33,20 @@ export const list = asyncHandler(async (req, res) => {
 
 export const get = asyncHandler(async (req, res) => {
   ApiResponse.send(res, { stay: serializeStay(await stayService.getStay(req.user, req.params.id)) });
+});
+
+export const receiveDeposit = asyncHandler(async (req, res) => {
+  ApiResponse.created(res, await depositService.recordDepositReceived(req.user, req.params.id, req.body), 'Deposit recorded as received');
+});
+
+export const depositReceipt = asyncHandler(async (req, res) => {
+  ApiResponse.send(res, { invoice: await depositService.buildDepositReceipt(req.user, req.params.id) });
+});
+
+export const depositReceiptPdf = asyncHandler(async (req, res) => {
+  const receipt = await depositService.buildDepositReceipt(req.user, req.params.id);
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `inline; filename="${receipt.document.number}.pdf"`);
+  res.setHeader('Cache-Control', 'private, no-store');
+  renderInvoicePdf(receipt).pipe(res);
 });

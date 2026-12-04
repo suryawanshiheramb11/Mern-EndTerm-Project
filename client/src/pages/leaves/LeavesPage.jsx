@@ -1,3 +1,4 @@
+import { useDialog } from '../../components/ConfirmDialog.jsx';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
@@ -16,12 +17,13 @@ const btn = 'rounded border border-slate-300 px-2.5 py-1 text-xs font-medium hov
 export default function LeavesPage({ gate = false }) {
   const { user } = useAuth();
   const qc = useQueryClient();
+  const { prompt, dialog } = useDialog();
   const [tab, setTab] = useState(gate ? 'gate' : 'pending');
   const canDecide = user.role !== 'security';
   const { data, error, isLoading } = useQuery({ queryKey: ['leaves', tab], queryFn: () => listLeaves({ view: tab }), refetchInterval: gate ? 30_000 : false });
   const refresh = () => qc.invalidateQueries({ queryKey: ['leaves'] });
   const act = useMutation({
-    mutationFn: ({ id, kind }) => ({ approve: () => decideLeave(id, 'approve'), reject: () => decideLeave(id, 'reject', window.prompt('Reason (optional)') || undefined), out: () => markLeaveOut(id), in: () => markLeaveIn(id) })[kind](),
+    mutationFn: ({ id, kind, reason }) => ({ approve: () => decideLeave(id, 'approve'), reject: () => decideLeave(id, 'reject', reason || undefined), out: () => markLeaveOut(id), in: () => markLeaveIn(id) })[kind](),
     onSuccess: refresh,
   });
 
@@ -39,6 +41,7 @@ export default function LeavesPage({ gate = false }) {
       )}
       {gate && <p className="text-sm text-slate-500">Approved leaves and late entries. Tap <strong>Out</strong> when a student leaves and <strong>In</strong> when they are back.</p>}
       <ErrorBanner error={error ?? act.error} />
+      {dialog}
       {isLoading ? <SkeletonTable cols={5} /> : rows.length === 0 ? (
         <p className="rounded-lg border border-dashed border-slate-300 p-10 text-center text-slate-500">{tab === 'pending' ? 'Nothing is waiting for approval.' : 'Nothing to show.'}</p>
       ) : (
@@ -57,7 +60,7 @@ export default function LeavesPage({ gate = false }) {
                   <td className="px-4 py-3"><StatusPill status={l.status} /></td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
-                      {canDecide && l.status === 'pending' && <><button type="button" className={`${btn} !border-green-300 text-green-800`} disabled={act.isPending} onClick={() => act.mutate({ id: l.id, kind: 'approve' })}>Approve</button><button type="button" className={btn} disabled={act.isPending} onClick={() => act.mutate({ id: l.id, kind: 'reject' })}>Reject</button></>}
+                      {canDecide && l.status === 'pending' && <><button type="button" className={`${btn} !border-green-300 text-green-800`} disabled={act.isPending} onClick={() => act.mutate({ id: l.id, kind: 'approve' })}>Approve</button><button type="button" className={btn} disabled={act.isPending} onClick={async () => { const reason = await prompt({ title: 'Reject this request', label: 'Reason for the student (optional)', confirmLabel: 'Reject', danger: true }); if (reason !== null) act.mutate({ id: l.id, kind: 'reject', reason }); }}>Reject</button></>}
                       {l.status === 'approved' && l.type === 'leave' && <button type="button" className={btn} disabled={act.isPending} onClick={() => act.mutate({ id: l.id, kind: 'out' })}>Out</button>}
                       {(l.status === 'out' || (l.status === 'approved' && l.type === 'late_entry')) && <button type="button" className={btn} disabled={act.isPending} onClick={() => act.mutate({ id: l.id, kind: 'in' })}>In</button>}
                     </div>

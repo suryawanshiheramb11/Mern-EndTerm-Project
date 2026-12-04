@@ -1,3 +1,4 @@
+import { useDialog } from '../ConfirmDialog.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,11 +15,12 @@ export default function RoomsTab({ propertyId }) {
   const editable = canWrite(user, propertyId, PERMISSIONS.ROOMS_WRITE);
   const [modal, setModal] = useState(null);
   const [actionError, setActionError] = useState(null);
+  const { confirm, dialog } = useDialog();
 
   const { data, isLoading, error } = useQuery({ queryKey: ['rooms', propertyId], queryFn: () => listRooms(propertyId) });
 
   const deactivate = async (room) => {
-    if (!window.confirm(`Deactivate room ${room.number} and its beds?`)) return;
+    if (!(await confirm({ title: `Deactivate room ${room.number}?`, message: 'Its beds are deactivated too. Residents currently staying there are not moved.', confirmLabel: 'Deactivate', danger: true }))) return;
     setActionError(null);
     try {
       await deactivateRoom(propertyId, room.id);
@@ -88,6 +90,7 @@ export default function RoomsTab({ propertyId }) {
       )}
 
       {modal && <RoomModal propertyId={propertyId} room={modal.room} onClose={() => setModal(null)} />}
+      {dialog}
     </div>
   );
 }

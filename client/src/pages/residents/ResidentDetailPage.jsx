@@ -17,6 +17,7 @@ import { ROLE_HOME } from '../../lib/roles.js';
 import { getResident, listStays, updateResident } from '../../services/residents.js';
 import { listCharges, listPayments } from '../../services/rent.js';
 import { listRefunds } from '../../services/refunds.js';
+import { DepositReceiptModal, ReceiveDepositModal } from '../../components/residents/DepositModals.jsx';
 import CheckoutModal from '../../components/residents/CheckoutModal.jsx';
 import RefundStatusPill from '../../components/refunds/RefundStatusPill.jsx';
 import BalanceSummary from '../../components/rent/BalanceSummary.jsx';
@@ -112,9 +113,25 @@ export default function ResidentDetailPage() {
                 <Row label="Expected check-out">{formatDate(active.expectedCheckOutDate)}</Row>
                 <Row label="Monthly rent">{formatPaise(active.monthlyRentPaise)}</Row>
                 {active.agreedDiscountPaise > 0 && <Row label="Agreed discount">{formatPaise(active.agreedDiscountPaise)}</Row>}
-                <Row label="Deposit">{formatPaise(active.depositPaise)}</Row>
+                <Row label="Deposit">
+                  {formatPaise(active.depositPaise)}
+                  {active.depositPaise > 0 && (active.depositReceipt?.number
+                    ? <span className="ml-2 rounded bg-green-50 px-1.5 py-0.5 text-xs text-green-700">Paid {formatDate(active.depositReceipt.receivedAt)}</span>
+                    : <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-800">Not recorded as received</span>)}
+                </Row>
                 <Row label="Billing day">{active.billingDay}</Row>
               </dl>
+              {active.depositPaise > 0 && showRent && (
+                active.depositReceipt?.number ? (
+                  <button type="button" onClick={() => setModal({ type: 'depositReceipt', stay: active })} className="mr-2 mt-3 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50">
+                    Deposit receipt
+                  </button>
+                ) : (
+                  <button type="button" onClick={() => setModal({ type: 'receiveDeposit', stay: active })} className="mr-2 mt-3 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-onaccent hover:bg-accent-hover">
+                    Mark deposit received
+                  </button>
+                )
+              )}
               {mayStay && !active.reservationTimer && (
                 <button type="button" onClick={() => setModal({ type: 'transfer', stay: active })} className="mt-3 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50">
                   Transfer to another bed
@@ -231,6 +248,8 @@ export default function ResidentDetailPage() {
         <RecordPaymentModal propertyId={r.property} residentId={residentId} onClose={() => setModal(null)} onRecorded={openReceipt} />
       )}
       {actionModal}
+      {modal?.type === 'receiveDeposit' && <ReceiveDepositModal stay={modal.stay} onClose={() => setModal(null)} onRecorded={() => { const stay = modal.stay; setTimeout(() => setModal({ type: 'depositReceipt', stay }), 0); }} />}
+      {modal?.type === 'depositReceipt' && <DepositReceiptModal stay={modal.stay} onClose={() => setModal(null)} />}
       {modal?.type === 'checkout' && <CheckoutModal stay={modal.stay} onClose={() => setModal(null)} />}
       {modal?.type === 'transfer' && <TransferModal stay={modal.stay} propertyId={r.property} onClose={() => setModal(null)} />}
     </div>

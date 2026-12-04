@@ -30,6 +30,20 @@ const staySchema = new mongoose.Schema(
     reservationTimer: { type: Date },
     monthlyRentPaise: { ...paiseField(), required: true },
     depositPaise: { ...paiseField(), required: true, default: 0 },
+    // Set once, when the owner records that the deposit was handed over; it numbers the Security Deposit Receipt.
+    depositReceipt: {
+      type: new mongoose.Schema(
+        {
+          number: { type: String, required: true },
+          receivedAt: { type: Date, required: true },
+          method: { type: String, enum: ['cash', 'upi', 'bank', 'card', 'other'], required: true },
+          reference: { type: String, trim: true, maxlength: 100 },
+          receivedBy: ref('User'),
+          recordedAt: { type: Date, default: Date.now },
+        },
+        { _id: false },
+      ),
+    },
     billingDay: { type: Number, min: 1, max: 28, required: true },
     agreedDiscountPaise: { ...paiseField(), default: 0 },
     termsAcknowledgedAt: { type: Date },

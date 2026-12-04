@@ -38,13 +38,13 @@ function Form({ property }) {
       <ErrorBanner error={error} />
       {state === 'saved' && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">Saved.</p>}
       <section className="card space-y-4 p-5">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
           <div>
             <h2 className="font-semibold text-slate-800">Public enquiry page</h2>
             <p className="mt-1 text-sm text-slate-600">Anyone with the link can see your hostel and send their details. You get each one as a lead under Enquiries.</p>
           </div>
-          <button type="button" role="switch" aria-checked={enabled} aria-label="Enquiry page on" onClick={() => { setState('idle'); setEnabled((v) => !v); }} className={`relative mt-1 h-7 w-12 shrink-0 rounded-full transition-colors ${enabled ? 'bg-accent' : 'bg-slate-300'}`}>
-            <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${enabled ? 'left-[22px]' : 'left-0.5'}`} />
+          <button type="button" role="switch" aria-checked={enabled} aria-label="Enquiry page on" onClick={() => { setState('idle'); setEnabled((v) => !v); }} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${enabled ? 'bg-accent' : 'bg-slate-300'}`}>
+            <span className={`absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${enabled ? 'translate-x-5' : 'translate-x-0'}`} />
           </button>
         </div>
         <label className="block text-sm font-medium text-slate-600">About your hostel (shown on the page)

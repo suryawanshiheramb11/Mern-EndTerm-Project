@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
 import Modal from '../../components/Modal.jsx';
+import { useDialog } from '../../components/ConfirmDialog.jsx';
 import { DatePicker } from '../../components/pickers/Picker.jsx';
 import PropertyPicker, { useActiveProperty } from '../../components/reports/PropertyPicker.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
@@ -65,6 +66,7 @@ function AddModal({ propertyId, onClose, onDone }) {
 
 function Lead({ e, onChange }) {
   const { user } = useAuth();
+  const { confirm, prompt, dialog } = useDialog();
   const [note, setNote] = useState('');
   const [open, setOpen] = useState(false);
   const act = useMutation({ mutationFn: (body) => updateEnquiry(e.id, body), onSuccess: onChange });
@@ -96,8 +98,8 @@ function Lead({ e, onChange }) {
         <div className="flex flex-wrap items-center gap-2">
           {e.status === 'new' && <button type="button" className={btn} disabled={act.isPending} onClick={() => act.mutate({ status: 'contacted' })}>Mark contacted</button>}
           {e.status !== 'visit_scheduled' && <button type="button" className={btn} disabled={act.isPending} onClick={() => act.mutate({ status: 'visit_scheduled' })}>Visit planned</button>}
-          <button type="button" className={`${btn} !border-green-300 text-green-800`} disabled={convert.isPending} onClick={() => window.confirm(`Add ${e.name} as a resident?`) && convert.mutate()}>Convert to resident</button>
-          <button type="button" className={btn} disabled={act.isPending} onClick={() => { const reason = window.prompt('Why was this lead lost? (optional)'); if (reason !== null) act.mutate({ status: 'lost', ...(reason && { lostReason: reason }) }); }}>Mark lost</button>
+          <button type="button" className={`${btn} !border-green-300 text-green-800`} disabled={convert.isPending} onClick={async () => { if (await confirm({ title: `Add ${e.name} as a resident?`, message: 'Creates a resident record from this enquiry. You can assign a bed next.', confirmLabel: 'Add resident' })) convert.mutate(); }}>Convert to resident</button>
+          <button type="button" className={btn} disabled={act.isPending} onClick={async () => { const reason = await prompt({ title: 'Mark as lost', label: 'Why was this lead lost? (optional)', confirmLabel: 'Mark lost', danger: true }); if (reason !== null) act.mutate({ status: 'lost', ...(reason && { lostReason: reason }) }); }}>Mark lost</button>
           <span className="ml-auto flex items-center gap-2 text-xs text-slate-500">
             <span className={overdue ? 'font-semibold text-red-700' : ''}>{overdue ? 'Follow up now' : 'Follow up'}</span>
             <DatePicker label="Follow-up date" placeholder="Set date" value={e.followUpAt ? e.followUpAt.slice(0, 10) : ''} min={todayISO()} onChange={(ev) => act.mutate({ followUpAt: ev.target.value || null })} className="!w-36 !py-1.5 !text-xs" />
@@ -107,6 +109,7 @@ function Lead({ e, onChange }) {
       {e.status === 'lost' && e.lostReason && <p className="text-xs text-slate-500">Reason: {e.lostReason}</p>}
       {e.status === 'converted' && e.resident && <Link to={`${ROLE_HOME[user.role]}/residents/${e.resident}`} className="text-sm font-semibold text-accent-ink hover:underline">Open resident</Link>}
       <ErrorBanner error={act.error ?? convert.error} />
+      {dialog}
 
       <div>
         <button type="button" onClick={() => setOpen((v) => !v)} className="text-xs font-semibold text-slate-500 hover:text-slate-800">{open ? 'Hide notes' : `Notes (${e.notes.length})`}</button>

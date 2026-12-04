@@ -1,3 +1,4 @@
+import { useDialog } from '../ConfirmDialog.jsx';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import ModalForm from '../ModalForm.jsx';
@@ -74,8 +75,9 @@ export default function BedEditModal({ propertyId, room, bed, onClose }) {
 
 function DeactivateButton({ onConfirm, onClose }) {
   const [error, setError] = useState('');
+  const { confirm, dialog } = useDialog();
   const click = async () => {
-    if (!window.confirm('Deactivate this bed?')) return;
+    if (!(await confirm({ title: 'Deactivate this bed?', message: 'The bed stops showing as available. You can add it again later.', confirmLabel: 'Deactivate', danger: true }))) return;
     try {
       await onConfirm();
       onClose();
@@ -88,6 +90,7 @@ function DeactivateButton({ onConfirm, onClose }) {
       <button type="button" onClick={click} className="text-sm font-medium text-red-600 hover:underline">
         Deactivate
       </button>
+      {dialog}
       {error && <p className="mt-1 max-w-[12rem] text-xs text-red-600">{error}</p>}
     </div>
   );
