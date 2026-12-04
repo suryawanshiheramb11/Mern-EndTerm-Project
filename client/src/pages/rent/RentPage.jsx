@@ -1,3 +1,4 @@
+import Select from '../../components/Select.jsx';
 import { MonthPicker } from '../../components/pickers/Picker.jsx';
 import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
@@ -85,11 +86,11 @@ export default function RentPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <select aria-label="Property" value={activeProperty} onChange={(e) => setPropertyId(e.target.value)} className={select}>
+        <Select aria-label="Property" value={activeProperty} onChange={(e) => setPropertyId(e.target.value)} className={select}>
           {properties.data?.items.map((p) => (
             <option key={p.id} value={p.id}>{p.name}</option>
           ))}
-        </select>
+        </Select>
         <div role="tablist" className="flex gap-1">
           {TABS.map((t) => (
             <button
@@ -106,11 +107,11 @@ export default function RentPage() {
         </div>
         {tab === 'charges' && (
           <>
-            <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className={select}>
+            <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className={select}>
               {STATUSES.map((s) => (
                 <option key={s} value={s}>{s ? s[0].toUpperCase() + s.slice(1) : 'All statuses'}</option>
               ))}
-            </select>
+            </Select>
             <MonthPicker label="Month" value={periodKey} onChange={(e) => setPeriodKey(e.target.value)} className="w-44" />
           </>
         )}

@@ -1,14 +1,13 @@
+import PasswordInput from './PasswordInput.jsx';
 import Logo from './Logo.jsx';
 import Icon from './Icon.jsx';
 
 export function Field({ label, error, ...props }) {
+  const cls = 'mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-800 focus:border-accent-ink';
   return (
     <label className="block text-sm font-medium text-slate-600">
       {label}
-      <input
-        {...props}
-        className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-800 focus:border-accent-ink"
-      />
+      {props.type === 'password' ? <PasswordInput {...props} className={cls} /> : <input {...props} className={cls} />}
       {error && <span className="mt-1 block text-xs text-red-700">{error}</span>}
     </label>
   );

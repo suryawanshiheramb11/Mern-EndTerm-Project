@@ -30,6 +30,8 @@ export const resetPasswordSchema = z.object({ token, password }).strict();
 
 export const verifyEmailSchema = z.object({ token }).strict();
 
+export const deleteAccountSchema = z.object({ password: z.string().min(1).max(128), confirmEmail: z.string().trim().max(254) }).strict();
+
 export const changePasswordSchema = z.object({ currentPassword: z.string().max(128).optional(), newPassword: password }).strict();
 export const googleSchema = z.object({ credential: z.string().min(20).max(4096), intent: z.enum(['login', 'register']).default('login') }).strict();
 export const otpRequestSchema = z.object({ email }).strict();

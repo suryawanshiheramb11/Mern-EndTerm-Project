@@ -1,3 +1,4 @@
+import Select from '../../components/Select.jsx';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -45,19 +46,19 @@ export default function ResidentsPage() {
           onChange={set('q')}
           className="w-64 rounded-md border border-slate-300 px-3 py-2 text-sm"
         />
-        <select aria-label="Property" value={filters.propertyId} onChange={set('propertyId')} className="rounded-md border border-slate-300 bg-white px-2 py-2 text-sm">
+        <Select aria-label="Property" value={filters.propertyId} onChange={set('propertyId')} className="rounded-md border border-slate-300 bg-white px-2 py-2 text-sm">
           <option value="">All properties</option>
           {properties.data?.items.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
             </option>
           ))}
-        </select>
-        <select aria-label="Status" value={filters.status} onChange={set('status')} className="rounded-md border border-slate-300 bg-white px-2 py-2 text-sm">
+        </Select>
+        <Select aria-label="Status" value={filters.status} onChange={set('status')} className="rounded-md border border-slate-300 bg-white px-2 py-2 text-sm">
           <option value="active">Active</option>
           <option value="former">Former</option>
           <option value="">All</option>
-        </select>
+        </Select>
       </div>
 
       {residents.isLoading && <SkeletonTable cols={5} />}

@@ -1,3 +1,4 @@
+import Select from '../../components/Select.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -48,10 +49,10 @@ function AddModal({ propertyId, onClose, onDone }) {
         <Field label="Email (optional)" type="email" value={f.email} onChange={set('email')} />
         <div className="grid grid-cols-2 gap-3">
           <label className="block text-sm font-medium text-slate-600">Looking for
-            <select value={f.interest} onChange={set('interest')} className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base">{Object.entries(INTEREST).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
+            <Select value={f.interest} onChange={set('interest')} className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base">{Object.entries(INTEREST).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</Select>
           </label>
           <label className="block text-sm font-medium text-slate-600">How they came
-            <select value={f.source} onChange={set('source')} className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base">{Object.entries(SOURCE).filter(([v]) => v !== 'website').map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
+            <Select value={f.source} onChange={set('source')} className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base">{Object.entries(SOURCE).filter(([v]) => v !== 'website').map(([v, t]) => <option key={v} value={v}>{t}</option>)}</Select>
           </label>
         </div>
         <Field label="Notes (optional)" maxLength={1000} value={f.message} onChange={set('message')} />

@@ -1,3 +1,4 @@
+import Select from '../../components/Select.jsx';
 import { DatePicker } from '../../components/pickers/Picker.jsx';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
@@ -80,15 +81,15 @@ export default function ReportsPage() {
           </>
         )}
         {tab === 'expenses' && (
-          <select aria-label="Group by" value={groupBy} onChange={(e) => setGroupBy(e.target.value)} className={input}>
+          <Select aria-label="Group by" value={groupBy} onChange={(e) => setGroupBy(e.target.value)} className={input}>
             <option value="category">By category</option>
             <option value="month">By month</option>
-          </select>
+          </Select>
         )}
         {tab === 'trend' && (
-          <select aria-label="Months" value={months} onChange={(e) => setMonths(Number(e.target.value))} className={input}>
+          <Select aria-label="Months" value={months} onChange={(e) => setMonths(Number(e.target.value))} className={input}>
             {[3, 6, 12, 24].map((m) => <option key={m} value={m}>Last {m} months</option>)}
-          </select>
+          </Select>
         )}
       </div>
 

@@ -1,3 +1,5 @@
+import request from 'supertest';
+import app from '../src/app.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import mongoose from 'mongoose';
 import { env } from '../src/config/env.js';
@@ -66,5 +68,48 @@ describe('one login, two roles', () => {
     const res = await other.owner.post(`/api/residents/${resident.id}/invite`);
     expect(res.status).toBe(409);
     expect(res.body.message).toMatch(/not verified/);
+  });
+
+  it('changing a resident\'s login email to an existing account links to it instead of "user already exists"', async () => {
+    const priya = await registerOwner('Priya Owner');
+    await User.updateOne({ email: priya.email }, { emailVerified: true });
+    const other = await withProperty();
+    // First invited under a different address, which created a placeholder student login.
+    const resident = await addResident(other.owner, other.property.id, { email: 'placeholder.student@example.com' });
+    expect((await other.owner.post(`/api/residents/${resident.id}/invite`)).status).toBe(201);
+    expect(await User.countDocuments({ email: 'placeholder.student@example.com' })).toBe(1);
+
+    const res = await other.owner.patch(`/api/residents/${resident.id}/account-email`).send({ email: priya.email });
+    expect(res.status).toBe(200);
+    const me = (await priya.get('/api/auth/me')).body.data.user;
+    expect(me.hasResidentProfile).toBe(true);
+    expect(await User.countDocuments({ email: 'placeholder.student@example.com' })).toBe(0); // unused placeholder removed
+    expect((await User.findOne({ email: priya.email })).role).toBe('owner');
+  });
+});
+
+describe('deleting your own account', () => {
+  it('needs the password and your email, frees the email, and ends the session', async () => {
+    const owner = await registerOwner('Leaving Owner');
+    const email = owner.email;
+    expect((await owner.post('/api/auth/delete-account').send({ password: 'wrong-password', confirmEmail: email })).status).toBe(400);
+    expect((await owner.post('/api/auth/delete-account').send({ password, confirmEmail: 'someone@else.com' })).status).toBe(400);
+
+    expect((await owner.post('/api/auth/delete-account').send({ password, confirmEmail: email })).status).toBe(200);
+    expect((await owner.get('/api/auth/me')).status).toBe(401);
+    expect(await User.countDocuments({ email })).toBe(0); // the address is free to register again
+    expect((await User.findOne({ name: 'Deleted user' })).status).toBe('suspended');
+    const again = await request(app).post('/api/auth/login').send({ email, password });
+    expect(again.status).toBe(401);
+  });
+
+  it('is refused while residents still live in the owner\'s properties', async () => {
+    const ctx = await withProperty();
+    const resident = await addResident(ctx.owner, ctx.property.id, {});
+    expect((await checkIn(ctx.owner, resident.id, ctx.beds[0].id)).status).toBe(201);
+    const res = await ctx.owner.post('/api/auth/delete-account').send({ password, confirmEmail: ctx.owner.email });
+    expect(res.status).toBe(409);
+    expect(res.body.message).toMatch(/still living/);
+    expect((await ctx.owner.get('/api/auth/me')).status).toBe(200); // nothing happened
   });
 });

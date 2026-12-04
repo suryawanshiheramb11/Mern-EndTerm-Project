@@ -1,3 +1,4 @@
+import Select from '../../components/Select.jsx';
 import { DatePicker } from '../../components/pickers/Picker.jsx';
 import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
@@ -41,10 +42,10 @@ export default function ExpensesPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <select aria-label="Category" value={f.category} onChange={set('category')} className={input}>
+        <Select aria-label="Category" value={f.category} onChange={set('category')} className={input}>
           <option value="">All categories</option>
           {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
+        </Select>
         <DatePicker label="From" placeholder="From" value={f.from} max={f.to || undefined} onChange={set('from')} className="w-40" />
         <DatePicker label="To" placeholder="To" value={f.to} min={f.from || undefined} onChange={set('to')} className="w-40" />
         <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={f.includeVoided} onChange={set('includeVoided')} /> Show voided</label>

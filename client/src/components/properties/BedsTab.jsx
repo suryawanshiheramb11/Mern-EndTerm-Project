@@ -1,3 +1,4 @@
+import Select from '../Select.jsx';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -5,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import ErrorBanner from '../ErrorBanner.jsx';
 import AddBedsModal from './AddBedsModal.jsx';
 import BedEditModal from './BedEditModal.jsx';
+import OccupiedBedModal from './OccupiedBedModal.jsx';
 import AssignToBedModal from './AssignToBedModal.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { BED_STATUS } from '../../lib/bedStatus.js';
@@ -25,6 +27,7 @@ export default function BedsTab({ propertyId }) {
   const [adding, setAdding] = useState(null);
   const [editing, setEditing] = useState(null);
   const [assigning, setAssigning] = useState(null);
+  const [peeking, setPeeking] = useState(null);
 
   const rooms = useQuery({ queryKey: ['rooms', propertyId], queryFn: () => listRooms(propertyId) });
   const beds = useQuery({ queryKey: ['beds', propertyId, filters], queryFn: () => listBeds(propertyId, filters), refetchInterval: LIVE_REFRESH_MS });
@@ -38,6 +41,7 @@ export default function BedsTab({ propertyId }) {
   const activeStays = stays.data?.items ?? [];
   const occupant = new Map(activeStays.map((s) => [s.bed.id, s.resident.fullName]));
   const occupantId = new Map(activeStays.map((s) => [s.bed.id, s.resident.id]));
+  const stayOfBed = new Map(activeStays.map((s) => [s.bed.id, s]));
   const takenResidentIds = new Set(activeStays.map((s) => s.resident.id));
   const residentsPath = `${ROLE_HOME[user.role]}/residents`;
 
@@ -61,7 +65,7 @@ export default function BedsTab({ propertyId }) {
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <select
+          <Select
             aria-label="Filter by status"
             value={filters.status}
             onChange={(e) => setFilters({ status: e.target.value })}
@@ -73,7 +77,7 @@ export default function BedsTab({ propertyId }) {
                 {s.label}
               </option>
             ))}
-          </select>
+          </Select>
           {editable && (
             <button type="button" onClick={() => setAdding({})} className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-onaccent hover:bg-accent-hover">
               Add beds
@@ -110,7 +114,10 @@ export default function BedsTab({ propertyId }) {
                       </>
                     );
                     // Wardens assign free beds and jump to an occupant (rent, payments) from here; bed settings stay with settings.edit.
-                    const onClick = editable
+                    // A bed with someone in it opens that resident's card first; owners reach bed settings from there.
+                    const onClick = stayOfBed.has(bed.id)
+                      ? () => setPeeking({ room, bed, stay: stayOfBed.get(bed.id) })
+                      : editable
                       ? () => setEditing({ room, bed })
                       : mayStay && bed.status === 'available'
                         ? () => setAssigning({ room, bed })
@@ -118,7 +125,7 @@ export default function BedsTab({ propertyId }) {
                           ? () => navigate(`${residentsPath}/${occupantId.get(bed.id)}`)
                           : null;
                     return onClick ? (
-                      <button key={bed.id} type="button" title={editable ? title : bed.status === 'available' ? `${title} · click to assign` : `${title} · click to open resident`} onClick={onClick} className={`${className} hover:ring-2 hover:ring-slate-400`}>
+                      <button key={bed.id} type="button" title={stayOfBed.has(bed.id) ? `${title} · click for resident details` : editable ? title : bed.status === 'available' ? `${title} · click to assign` : title} onClick={onClick} className={`${className} hover:ring-2 hover:ring-slate-400`}>
                         {chip}
                       </button>
                     ) : (
@@ -149,6 +156,15 @@ export default function BedsTab({ propertyId }) {
           takenResidentIds={takenResidentIds}
           onClose={() => setAssigning(null)}
           onAssigned={(_result, resident) => navigate(`${residentsPath}/${resident.id}`)}
+        />
+      )}
+      {peeking && (
+        <OccupiedBedModal
+          room={peeking.room}
+          bed={peeking.bed}
+          stay={peeking.stay}
+          onEditBed={editable ? () => { setEditing({ room: peeking.room, bed: peeking.bed }); setPeeking(null); } : null}
+          onClose={() => setPeeking(null)}
         />
       )}
       {editing && <BedEditModal propertyId={propertyId} room={editing.room} bed={editing.bed} onClose={() => setEditing(null)} />}

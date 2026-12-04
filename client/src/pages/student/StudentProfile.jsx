@@ -1,9 +1,9 @@
 import { SkeletonDetail } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import DetailsModal from '../../components/residents/DetailsModal.jsx';
 import PersonalDetailsCard from '../../components/residents/PersonalDetailsCard.jsx';
+import AccountActions from '../../components/AccountActions.jsx';
 import ErrorBanner from '../../components/ErrorBanner.jsx';
 import { getProfile, updateMyDetails } from '../../services/me.js';
 
@@ -54,7 +54,7 @@ export default function StudentProfile() {
           action={<button type="button" onClick={() => setEditing(true)} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50">Edit</button>}
         />
       )}
-      <Link to="/change-password" className="inline-block rounded-md border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50">Change password</Link>
+      <AccountActions />
       {editing && (
         <DetailsModal
           self

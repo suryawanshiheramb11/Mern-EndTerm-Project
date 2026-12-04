@@ -1,3 +1,4 @@
+import PasswordInput from '../PasswordInput.jsx';
 import Logo from '../Logo.jsx';
 import { Link } from 'react-router-dom';
 import Glyph from '../site/Glyph.jsx';
@@ -61,7 +62,7 @@ export function TextField({ label, error, hint, ...props }) {
   return (
     <label className="block text-sm font-medium text-slate-700">
       {label}
-      <input {...props} className="mt-1.5 block min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 focus:border-accent-ink" />
+      {props.type === 'password' ? <PasswordInput {...props} className="mt-1.5 block min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 focus:border-accent-ink" /> : <input {...props} className="mt-1.5 block min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 focus:border-accent-ink" />}
       {hint && !error && <span className="mt-1 block text-xs font-normal text-slate-500">{hint}</span>}
       {error && <span className="mt-1 block text-xs font-normal text-red-700">{error}</span>}
     </label>

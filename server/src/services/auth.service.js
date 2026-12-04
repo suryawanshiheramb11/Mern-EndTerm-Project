@@ -6,6 +6,10 @@ import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
 import { REFRESH_TTL_MS } from '../utils/cookies.js';
 import { LoginOtp } from '../models/LoginOtp.js';
+import { Property } from '../models/Property.js';
+import { Resident } from '../models/Resident.js';
+import { Stay } from '../models/Stay.js';
+import { writeAudit } from './audit.service.js';
 import { generateToken, hashToken, safeEqual, signAccessToken } from '../utils/tokens.js';
 import { sendEmail } from './emailTransport.js';
 import { assertDeliverableEmail } from '../utils/emailCheck.js';
@@ -219,6 +223,39 @@ export const changePassword = async (userId, { currentPassword, newPassword }, m
   await user.save();
   await revokeAllSessions(user._id);
   return { user, tokens: await issueSession(user, meta) };
+};
+
+/**
+ * Deletes a person's own account. Money and audit records belong to the business and are kept, so the account is
+ * anonymised and closed rather than erased: the email is freed, the name and sign-in are gone, every session ends.
+ * An owner must first check out every resident, since the properties go with the account.
+ */
+export const deleteAccount = async (userId, { password, confirmEmail }) => {
+  const user = await User.findById(userId).select('+passwordHash');
+  if (user.role === 'superadmin') throw ApiError.forbidden('The platform admin account cannot be deleted here');
+  if (confirmEmail.trim().toLowerCase() !== user.email) throw ApiError.badRequest('Type your email address exactly to confirm', [{ field: 'confirmEmail', message: 'Does not match your email' }]);
+  if (!(await bcrypt.compare(password, user.passwordHash))) throw ApiError.badRequest('Password is incorrect', [{ field: 'password', message: 'Incorrect' }]);
+
+  if (user.role === 'owner') {
+    const owned = await Property.find({ owner: user._id }, { _id: 1 }).lean();
+    const living = await Stay.countDocuments({ property: { $in: owned.map((p) => p._id) }, status: 'active' });
+    if (living) throw ApiError.conflict(`${living} resident${living === 1 ? ' is' : 's are'} still living in your properties. Check them out first, then delete your account.`);
+    await Property.updateMany({ owner: user._id }, { $set: { isActive: false } });
+  }
+
+  const before = { email: user.email, role: user.role };
+  await Resident.updateMany({ userId: user._id }, { $unset: { userId: 1 } }); // the property keeps its record of the resident
+  user.name = 'Deleted user';
+  user.email = `deleted-${user._id}@deleted.stayos.invalid`;
+  user.password = generateToken(24);
+  user.status = 'suspended';
+  user.emailVerified = false;
+  user.propertyAccess = [];
+  user.mustChangePassword = false;
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+  await user.save();
+  await revokeAllSessions(user._id);
+  await writeAudit({ user: user._id, action: 'account.delete', entityType: 'User', entityId: user._id, before });
 };
 
 /** Sets a password chosen by an owner or generated for them: forces a change at the next sign-in. */

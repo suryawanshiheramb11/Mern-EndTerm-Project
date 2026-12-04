@@ -1,3 +1,4 @@
+import Select from '../Select.jsx';
 import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonList } from '../../components/Skeleton.jsx';
 import { useEffect, useState } from 'react';
@@ -91,15 +92,15 @@ function Actions({ complaint, onChanged }) {
         <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); run(() => transition(id, 'assign', { assignedTo, priority: f.priority })); }}>
           <label className="block text-sm font-medium text-slate-700">
             Assign to
-            <select value={assignedTo} onChange={set('assignedTo')} required className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2">
+            <Select value={assignedTo} onChange={set('assignedTo')} required className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2">
               {people.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.role})</option>)}
-            </select>
+            </Select>
           </label>
           <label className="block text-sm font-medium text-slate-700">
             Priority
-            <select value={f.priority} onChange={set('priority')} className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 capitalize">
+            <Select value={f.priority} onChange={set('priority')} className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 capitalize">
               {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
-            </select>
+            </Select>
           </label>
           {people.length === 0 && !assignees.isLoading && <p className="text-xs text-slate-500">No wardens or maintenance staff have access to this property.</p>}
           <button type="submit" disabled={busy || !assignedTo} className={primary}>Assign</button>

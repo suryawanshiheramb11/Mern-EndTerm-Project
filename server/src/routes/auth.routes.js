@@ -11,6 +11,7 @@ import {
   otpRequestSchema,
   otpVerifySchema,
   loginSchema,
+  deleteAccountSchema,
   registerSchema,
   resetPasswordSchema,
   verifyEmailSchema,
@@ -30,6 +31,7 @@ router.post('/reset-password', validate({ body: resetPasswordSchema }), ctrl.res
 router.post('/verify-email', validate({ body: verifyEmailSchema }), ctrl.verifyEmail);
 
 router.get('/config', ctrl.config);
+router.post('/delete-account', authenticate, validate({ body: deleteAccountSchema }), ctrl.deleteAccount);
 router.post('/change-password', authenticate, validate({ body: changePasswordSchema }), ctrl.changePassword);
 router.post('/google', googleLimiter, validate({ body: googleSchema }), ctrl.google);
 router.post('/otp/request', otpLimiter, validate({ body: otpRequestSchema }), ctrl.otpRequest);

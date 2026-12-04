@@ -1,3 +1,4 @@
+import Select from '../Select.jsx';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import ModalForm from '../ModalForm.jsx';
@@ -34,10 +35,10 @@ export default function ChargeActionModal({ charge, action, onClose }) {
         <div className="grid grid-cols-[6rem_1fr] gap-3">
           <label className="block text-sm font-medium text-slate-700">
             Direction
-            <select value={sign} onChange={(e) => setSign(e.target.value)} className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2 py-2">
+            <Select value={sign} onChange={(e) => setSign(e.target.value)} className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2 py-2">
               <option value="+">Charge more</option>
               <option value="-">Reduce</option>
-            </select>
+            </Select>
           </label>
           <Field label="Amount (₹)" inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} />
         </div>

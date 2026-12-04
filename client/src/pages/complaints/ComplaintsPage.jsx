@@ -1,3 +1,4 @@
+import Select from '../../components/Select.jsx';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -28,16 +29,16 @@ export default function ComplaintsPage() {
     <div className="space-y-4">
       <h1 className="page-title">{tasks ? 'My tasks' : 'Complaints'}</h1>
       <div className="flex flex-wrap items-center gap-3">
-        <select aria-label="Property" value={f.propertyId} onChange={set('propertyId')} className={select}>
+        <Select aria-label="Property" value={f.propertyId} onChange={set('propertyId')} className={select}>
           <option value="">All properties</option>
           {properties.data?.items.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-        <select aria-label="Status" value={f.status} onChange={set('status')} className={select}>
+        </Select>
+        <Select aria-label="Status" value={f.status} onChange={set('status')} className={select}>
           {STATUSES.map((s) => <option key={s} value={s}>{s ? s.replace('_', ' ') : 'All statuses'}</option>)}
-        </select>
-        <select aria-label="Priority" value={f.priority} onChange={set('priority')} className={select}>
+        </Select>
+        <Select aria-label="Priority" value={f.priority} onChange={set('priority')} className={select}>
           {PRIORITIES.map((p) => <option key={p} value={p}>{p || 'Any priority'}</option>)}
-        </select>
+        </Select>
         <label className="flex items-center gap-2 text-sm text-slate-700">
           <input type="checkbox" checked={f.overdueOnly} onChange={set('overdueOnly')} /> Overdue only
         </label>

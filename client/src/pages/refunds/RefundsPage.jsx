@@ -1,3 +1,4 @@
+import Select from '../../components/Select.jsx';
 import { useDialog } from '../../components/ConfirmDialog.jsx';
 import { isOwnerLike } from '../../lib/roles.js';
 import { SkeletonTable } from '../../components/Skeleton.jsx';
@@ -50,13 +51,13 @@ export default function RefundsPage() {
       <h1 className="page-title">Refunds</h1>
       {dialog}
       <div className="flex flex-wrap gap-3">
-        <select aria-label="Property" value={propertyId} onChange={(e) => setPropertyId(e.target.value)} className={select}>
+        <Select aria-label="Property" value={propertyId} onChange={(e) => setPropertyId(e.target.value)} className={select}>
           <option value="">All properties</option>
           {properties.data?.items.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-        <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className={select}>
+        </Select>
+        <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} className={select}>
           {STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
+        </Select>
       </div>
       <ErrorBanner error={error ?? refunds.error} />
       {refunds.isLoading ? <SkeletonTable cols={6} /> : <RefundsTable items={refunds.data?.items ?? []} isOwner={isOwnerLike(user)} onAction={onAction} />}

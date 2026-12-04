@@ -89,9 +89,13 @@ export const updateResident = async (user, id, patch) => {
  * that account instead. The account must be one we know belongs to the mailbox owner (verified, or a student invite),
  * otherwise anyone could register someone else's email and read that person's resident data.
  */
-const linkableAccount = async (email) => {
+const linkableAccount = async (email, resident) => {
   const existing = await User.findOne({ email }, { role: 1, status: 1, emailVerified: 1, name: 1, email: 1 }).lean();
   if (!existing) return null;
+  // Two records at one property would share one login, so one resident could read the other's rent and complaints.
+  if (resident && (await Resident.exists({ userId: existing._id, property: resident.property, _id: { $ne: resident._id } }))) {
+    throw ApiError.conflict('This email already belongs to another resident at this property');
+  }
   if (existing.status === 'suspended') throw ApiError.conflict('This email belongs to a suspended account');
   if (existing.role !== 'student' && !existing.emailVerified) {
     throw ApiError.conflict('This email already has a StayOS account that has not verified its email yet. Ask them to verify it first, then add them again.');
@@ -103,7 +107,7 @@ const linkableAccount = async (email) => {
 export const assertInvitable = async (resident) => {
   if (!resident.email) throw ApiError.badRequest('Resident needs an email address to be invited');
   if (resident.userId) throw ApiError.conflict('Resident has already been invited');
-  await linkableAccount(resident.email);
+  await linkableAccount(resident.email, resident);
 };
 
 const notifyLinked = async (account, resident) => {
@@ -133,7 +137,7 @@ const linkResident = async (resident, account) => {
  */
 export const inviteResident = async (resident) => {
   await assertInvitable(resident);
-  const existing = await linkableAccount(resident.email);
+  const existing = await linkableAccount(resident.email, resident);
   if (existing) return linkResident(resident, await User.findById(existing._id));
 
   const token = generateToken();
@@ -187,7 +191,7 @@ export const setResidentCredentials = async (actor, id, { email, password } = {}
   if (!account) {
     const address = email ?? resident.email;
     if (!address) throw ApiError.badRequest('Give an email address for the login', [{ field: 'email', message: 'Required' }]);
-    const existing = await linkableAccount(address);
+    const existing = await linkableAccount(address, resident);
     if (existing) {
       // They already sign in to StayOS with their own password; give them access to this stay instead of a new login.
       const linked = await Resident.findOneAndUpdate({ _id: resident._id, userId: { $exists: false } }, { userId: existing._id, email: address }, { new: true }).lean();
@@ -226,7 +230,27 @@ export const setResidentCredentials = async (actor, id, { email, password } = {}
 export const changeResidentEmail = async (actor, id, { email }) => {
   const resident = await loadInScope(Resident, id, actor, { label: 'Resident', permission: PERMISSIONS.RESIDENTS_WRITE });
   if (resident.email === email && (!resident.userId || (await User.exists({ _id: resident.userId, email })))) return { resident: resident.toObject(), user: null };
-  if (await User.exists({ email, _id: { $ne: resident.userId } })) throw ApiError.conflict('A user with this email already exists');
+
+  // The address already belongs to someone with a StayOS account (an owner who also lives here, say): point this stay
+  // at that account instead of refusing. Their password is untouched.
+  const holder = await User.findOne({ email, _id: { $ne: resident.userId } }, { _id: 1, role: 1 }).lean();
+  if (holder?.role === 'student') throw ApiError.conflict('A user with this email already exists');
+  if (holder) {
+    const target = await linkableAccount(email, resident);
+    const previous = resident.userId;
+    const relinked = await Resident.findByIdAndUpdate(resident._id, { $set: { email, userId: target._id } }, { new: true }).lean();
+    // The placeholder login this resident had is dropped when nothing else uses it and it was never signed in to.
+    if (previous) {
+      const old = await User.findById(previous);
+      if (old?.role === 'student' && !old.lastLoginAt && !(await Resident.exists({ userId: previous }))) {
+        await revokeSessionsFor(previous);
+        await User.deleteOne({ _id: previous });
+      }
+    }
+    await notifyLinked(target, resident);
+    await writeAudit({ user: actor, action: 'student.account.link', entityType: 'Resident', entityId: resident._id, property: resident.property, before: { email: resident.email }, after: { email } });
+    return { resident: relinked, user: await User.findById(target._id), linked: true };
+  }
 
   const before = resident.email;
   let account = null;

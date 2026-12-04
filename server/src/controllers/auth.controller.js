@@ -66,6 +66,12 @@ export const config = asyncHandler(async (_req, res) => {
   ApiResponse.send(res, { googleClientId: env.GOOGLE_CLIENT_ID ?? null, otpEnabled: env.OTP_ENABLED });
 });
 
+export const deleteAccount = asyncHandler(async (req, res) => {
+  await authService.deleteAccount(req.user._id, req.body);
+  clearAuthCookies(res);
+  ApiResponse.send(res, null, 'Account deleted');
+});
+
 export const changePassword = asyncHandler(async (req, res) => {
   const { user, tokens } = await authService.changePassword(req.user._id, req.body, sessionMeta(req));
   setAuthCookies(res, tokens);

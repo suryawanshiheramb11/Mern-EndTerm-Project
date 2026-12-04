@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import AccountActions from '../components/AccountActions.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 function Row({ label, children }) {
@@ -23,7 +23,7 @@ export default function AccountPage() {
           <Row label="Role"><span className="capitalize">{user.role}</span></Row>
         </dl>
       </section>
-      <Link to="/change-password" className="inline-block rounded-md border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50">Change password</Link>
+      <AccountActions />
     </div>
   );
 }
