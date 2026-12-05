@@ -16,3 +16,6 @@ coverage/
 
 # demo videos, recordings and their working files
 recording/
+
+# server-rendering build output used to prerender the public pages
+dist-ssr/
