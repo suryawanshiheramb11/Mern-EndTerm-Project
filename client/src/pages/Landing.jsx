@@ -172,7 +172,7 @@ function PhoneRent() {
 
 /* ---------------- content ---------------- */
 
-const TYPES = [
+export const TYPES = [
   { icon: 'bed', name: 'PG', body: 'Shared and private rooms, monthly rent.' },
   { icon: 'building', name: 'Hostel', body: 'Floors, dorms and many beds.' },
   { icon: 'users', name: 'Co-living', body: 'Residents, staff and shared spaces.' },
@@ -186,7 +186,7 @@ const STEPS = [
   { title: 'Collect and track', body: 'Generate the month’s rent in one click. Students pay online or you record cash.' },
 ];
 
-const FEATURES = [
+export const FEATURES = [
   { icon: 'bed', title: 'Rooms and beds', body: 'Every bed is available, reserved, occupied or under maintenance. A bed can never be given to two people, even if two wardens click at once.' },
   { icon: 'wallet', title: 'Rent and receipts', body: 'Monthly charges are generated once and only once. Payments get numbered receipts, and mistakes are reversed, never erased.' },
   { icon: 'bell', title: 'Reminders and late fees', body: 'A nudge before the due date, another when rent turns overdue, then weekly until it is paid. An optional late fee is added once.' },
@@ -220,7 +220,7 @@ const ROADMAP = [
   { state: 'Next', items: ['WhatsApp and SMS reminders', 'Several properties in one view', 'PDF receipts and mobile apps'] },
 ];
 
-const FAQ = [
+export const FAQ = [
   ['Who is StayOS for?', 'Owners and managers of PGs, hostels, co-living spaces and rental rooms, along with the wardens, maintenance staff and students who live and work there.'],
   ['How do students pay rent?', 'Students log in to their own portal and pay online by UPI or card through Razorpay, in full or in part. Cash and bank payments are recorded by staff. Either way, a numbered receipt is created.'],
   ['Do students need to install an app?', 'No. The student portal runs in any phone browser. Native mobile apps are on the roadmap.'],

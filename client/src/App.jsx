@@ -17,6 +17,7 @@ const EnquiriesPage = lazy(() => import('./pages/enquiries/EnquiriesPage.jsx'));
 const AccountPage = lazy(() => import('./pages/AccountPage.jsx'));
 const ChangePassword = lazy(() => import('./pages/auth/ChangePassword.jsx'));
 import UrlMask from './components/UrlMask.jsx';
+import RouteSeo from './seo/useSeo.js';
 import Forbidden from './pages/Forbidden.jsx';
 import StudentShell from './layouts/StudentShell.jsx';
 const StudentDashboard = lazy(() => import('./pages/student/StudentDashboard.jsx'));
@@ -52,6 +53,7 @@ export default function App() {
   return (
     <>
     <UrlMask />
+    <RouteSeo />
     <Suspense fallback={<SkeletonScreen />}>
     <Routes>
       <Route path="/" element={<Home />} />

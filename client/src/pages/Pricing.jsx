@@ -9,7 +9,7 @@ const formatINR = (rupees) => `₹${rupees.toLocaleString('en-IN')}`;
 const PER_BED = PRICING.perBedPerMonthRupees;
 const EXAMPLES = [20, 50, 100, 250];
 
-const INCLUDED = [
+export const INCLUDED = [
   'Rooms, beds, residents and stays',
   'Rent charges, payments and numbered receipts',
   'Online rent payment for students (UPI and card)',
@@ -22,7 +22,7 @@ const INCLUDED = [
   'Audit log of sensitive actions',
 ];
 
-const FAQ = [
+export const FAQ = [
   ['How does the free trial work?', `Try the complete software free for ${PRICING.trialDays} days. After that it is ${formatINR(PER_BED)} per bed per month.`],
   [`What do I get for ${formatINR(PER_BED)} a bed?`, 'The complete software, with every feature listed above. There are no tiers and no features held back.'],
   ['Which beds are counted?', 'Every bed in your active properties that is in use. Retire a bed and it stops being billed. You always pay for the beds you actually have.'],
