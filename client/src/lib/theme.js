@@ -10,7 +10,8 @@ const read = () => {
     return null;
   }
 };
-const systemTheme = () => (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+// Also drawn on the server at build time, where there is no window: the light theme is the starting point there.
+const systemTheme = () => (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 export function useTheme() {
   const [picked, setPicked] = useState(read);
